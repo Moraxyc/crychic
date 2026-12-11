@@ -63,6 +63,12 @@ type Service struct {
 	readSaveWG        sync.WaitGroup
 	readSaveDebounce  time.Duration
 
+	// scheduledTimer wakes checkScheduled when the next scheduled message
+	// is due; scheduledMu guards it.
+	scheduledMu       sync.Mutex
+	scheduledTimer    *time.Timer
+	scheduledChecking atomic.Bool
+
 	// recentEmojiWriteMu serializes m.recent_emoji writes; recentEmojiMu guards
 	// the fields below and is taken inside the store lock when both are held.
 	recentEmojiWriteMu   sync.Mutex

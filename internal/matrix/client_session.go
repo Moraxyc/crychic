@@ -357,6 +357,7 @@ func (s *Service) loadInitialFromDB(ctx context.Context) {
 // Stop gracefully flushes pending read positions, stops sync loops, and closes the database.
 func (s *Service) Stop() {
 	s.FlushReadPositions()
+	s.stopScheduledCheck()
 	s.flushRecentEmojiOnExit()
 	s.stopToDevicePoll()
 	if s.client != nil {

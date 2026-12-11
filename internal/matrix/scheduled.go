@@ -116,6 +116,7 @@ func (s *Service) loadScheduledMessages(ctx context.Context) {
 			st.PutScheduledLocked(msg)
 		}
 	})
+	s.armScheduledCheck(0)
 }
 
 // composeScheduledContent finishes a message for a delayed send the way
@@ -221,5 +222,6 @@ func (s *Service) scheduleMessage(ctx context.Context, api DelayedEventsAPI, msg
 	}
 	s.store.WithLock(func(st *state.Store) { st.PutScheduledLocked(msg) })
 	s.notify()
+	s.armScheduledCheck(0)
 	return nil
 }

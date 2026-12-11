@@ -48,6 +48,7 @@ func newScheduledTestService(t *testing.T, support DelayedEventsSupport, respond
 		sqlDB:      openScheduledTestDB(t),
 		serverCaps: caps,
 	}
+	t.Cleanup(svc.stopScheduledCheck)
 	return svc, reqs
 }
 
