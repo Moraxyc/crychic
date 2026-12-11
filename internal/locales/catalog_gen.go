@@ -950,11 +950,11 @@ const (
 	textDeviceSignOut
 	textDeviceSignOutOthers
 	textDeviceSignOutTitle
-	textDeviceSignOutPassword
-	textDeviceSignOutBrowser
-	textDeviceSignOutBrowserDesc
+	textAuthPassword
+	textAuthBrowser
+	textAuthBrowserDesc
 	textDeviceSignOutContinue
-	textDeviceSignOutAuthFailed
+	textAuthRejected
 	textDeviceSigningOut
 	textSettingsServerRefresh
 	textSettingsServerGroupOverview
@@ -1949,11 +1949,11 @@ var keyOfText = [numTexts]string{
 	"deviceSignOut",
 	"deviceSignOutOthers",
 	"deviceSignOutTitle",
-	"deviceSignOutPassword",
-	"deviceSignOutBrowser",
-	"deviceSignOutBrowserDesc",
+	"authPassword",
+	"authBrowser",
+	"authBrowserDesc",
 	"deviceSignOutContinue",
-	"deviceSignOutAuthFailed",
+	"authRejected",
 	"deviceSigningOut",
 	"settingsServerRefresh",
 	"settingsServerGroupOverview",
@@ -8003,30 +8003,26 @@ func (msgs Messages) DeviceSignOutConfirmMany(count int) string {
 	}
 }
 
-// DeviceSignOutPassword says "Password"
+// AuthPassword says "Password"
 // in the language the app shows under cx.
-func DeviceSignOutPassword(cx *core.Scope) string { return textFor(cx, textDeviceSignOutPassword) }
+func AuthPassword(cx *core.Scope) string { return textFor(cx, textAuthPassword) }
 
-// DeviceSignOutPassword is the package's DeviceSignOutPassword in the language of msgs.
-func (msgs Messages) DeviceSignOutPassword() string { return msgs.text(textDeviceSignOutPassword) }
+// AuthPassword is the package's AuthPassword in the language of msgs.
+func (msgs Messages) AuthPassword() string { return msgs.text(textAuthPassword) }
 
-// DeviceSignOutBrowser says "Confirm in Browser"
+// AuthBrowser says "Confirm in Browser"
 // in the language the app shows under cx.
-func DeviceSignOutBrowser(cx *core.Scope) string { return textFor(cx, textDeviceSignOutBrowser) }
+func AuthBrowser(cx *core.Scope) string { return textFor(cx, textAuthBrowser) }
 
-// DeviceSignOutBrowser is the package's DeviceSignOutBrowser in the language of msgs.
-func (msgs Messages) DeviceSignOutBrowser() string { return msgs.text(textDeviceSignOutBrowser) }
+// AuthBrowser is the package's AuthBrowser in the language of msgs.
+func (msgs Messages) AuthBrowser() string { return msgs.text(textAuthBrowser) }
 
-// DeviceSignOutBrowserDesc says "Return here when done"
+// AuthBrowserDesc says "Return here when done"
 // in the language the app shows under cx.
-func DeviceSignOutBrowserDesc(cx *core.Scope) string {
-	return textFor(cx, textDeviceSignOutBrowserDesc)
-}
+func AuthBrowserDesc(cx *core.Scope) string { return textFor(cx, textAuthBrowserDesc) }
 
-// DeviceSignOutBrowserDesc is the package's DeviceSignOutBrowserDesc in the language of msgs.
-func (msgs Messages) DeviceSignOutBrowserDesc() string {
-	return msgs.text(textDeviceSignOutBrowserDesc)
-}
+// AuthBrowserDesc is the package's AuthBrowserDesc in the language of msgs.
+func (msgs Messages) AuthBrowserDesc() string { return msgs.text(textAuthBrowserDesc) }
 
 // DeviceSignOutContinue says "Continue"
 // in the language the app shows under cx.
@@ -8035,12 +8031,12 @@ func DeviceSignOutContinue(cx *core.Scope) string { return textFor(cx, textDevic
 // DeviceSignOutContinue is the package's DeviceSignOutContinue in the language of msgs.
 func (msgs Messages) DeviceSignOutContinue() string { return msgs.text(textDeviceSignOutContinue) }
 
-// DeviceSignOutAuthFailed says "Authentication failed"
+// AuthRejected says "Authentication failed"
 // in the language the app shows under cx.
-func DeviceSignOutAuthFailed(cx *core.Scope) string { return textFor(cx, textDeviceSignOutAuthFailed) }
+func AuthRejected(cx *core.Scope) string { return textFor(cx, textAuthRejected) }
 
-// DeviceSignOutAuthFailed is the package's DeviceSignOutAuthFailed in the language of msgs.
-func (msgs Messages) DeviceSignOutAuthFailed() string { return msgs.text(textDeviceSignOutAuthFailed) }
+// AuthRejected is the package's AuthRejected in the language of msgs.
+func (msgs Messages) AuthRejected() string { return msgs.text(textAuthRejected) }
 
 // DeviceSigningOut says "Signing out..."
 // in the language the app shows under cx.
