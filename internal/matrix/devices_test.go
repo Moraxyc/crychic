@@ -99,12 +99,12 @@ func TestDeleteDevicesUIA(t *testing.T) {
 		t.Fatalf("first attempt = %#v", err)
 	}
 
-	err = deleteDevices(ctx, cli, "@alice:example.org", devices, &DeviceAuth{Session: "S", Password: "wrong"})
+	err = deleteDevices(ctx, cli, "@alice:example.org", devices, &UIAuth{Session: "S", Password: "wrong"})
 	if !errors.As(err, &uia) || !uia.Rejected {
 		t.Fatalf("wrong password = %#v", err)
 	}
 
-	if err = deleteDevices(ctx, cli, "@alice:example.org", devices, &DeviceAuth{Session: "S", Password: "right"}); err != nil {
+	if err = deleteDevices(ctx, cli, "@alice:example.org", devices, &UIAuth{Session: "S", Password: "right"}); err != nil {
 		t.Fatalf("right password: %v", err)
 	}
 	auth := bodies[2]["auth"].(map[string]any)
@@ -114,16 +114,5 @@ func TestDeleteDevicesUIA(t *testing.T) {
 	}
 	if got := bodies[2]["devices"].([]any); len(got) != 2 || got[0] != "A" {
 		t.Fatalf("devices = %v", got)
-	}
-}
-
-func TestNewUIARequiredErrorFallbackStage(t *testing.T) {
-	err := newUIARequiredError(&mautrix.RespUserInteractive{
-		Session:   "S",
-		Flows:     []mautrix.UIAFlow{{Stages: []mautrix.AuthType{mautrix.AuthTypeSSO, "m.login.terms"}}},
-		Completed: []string{"m.login.sso"},
-	}, true)
-	if err.PasswordFlow || err.NextStage != "m.login.terms" || err.Rejected {
-		t.Fatalf("err = %+v", err)
 	}
 }

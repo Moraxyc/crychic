@@ -108,7 +108,7 @@ func (a *App) accountManagement(ctx context.Context) (*matrix.AccountManagement,
 	return a.matrix.AccountManagement(ctx)
 }
 
-func (a *App) deleteOwnDevices(ctx context.Context, deviceIDs []id.DeviceID, auth *matrix.DeviceAuth) error {
+func (a *App) deleteOwnDevices(ctx context.Context, deviceIDs []id.DeviceID, auth *matrix.UIAuth) error {
 	if a.deleteOwnDevicesFn != nil {
 		return a.deleteOwnDevicesFn(ctx, deviceIDs, auth)
 	}

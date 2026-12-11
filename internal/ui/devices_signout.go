@@ -48,7 +48,7 @@ func (a *App) deviceSignOutDialog(cx *core.Scope) core.Node {
 		if u == nil || a.matrix == nil {
 			return
 		}
-		cx.OpenURL(a.matrix.UIAFallbackURL(u.NextStage, u.Session), nil)
+		cx.OpenURL(a.matrix.UIAPageURL(u), nil)
 	}
 
 	confirm := func() {
@@ -56,15 +56,12 @@ func (a *App) deviceSignOutDialog(cx *core.Scope) core.Node {
 		if busy.Get() || len(deviceIDs) == 0 {
 			return
 		}
-		var auth *matrix.DeviceAuth
+		var auth *matrix.UIAuth
 		if u := uia.Get(); u != nil {
-			auth = &matrix.DeviceAuth{Session: u.Session}
-			if u.PasswordFlow {
-				if password.Get() == "" {
-					return
-				}
-				auth.Password = password.Get()
+			if u.PasswordFlow && password.Get() == "" {
+				return
 			}
+			auth = u.Answer(password.Get())
 		}
 		busy.Set(true)
 		errText.Set("")
