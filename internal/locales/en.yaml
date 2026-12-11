@@ -828,6 +828,12 @@ errJumpDateNoMessages: No messages around this date
 errJumpDateUnsupported: Your homeserver does not support jumping to a date
 errCannotForward: This message cannot be forwarded
 errForwardTooLarge: This message is too large to forward
+errDelayedEventsUnsupported: Your homeserver does not support sending messages later
+errDelayTooLarge: Your homeserver does not allow scheduling that far ahead
+errTooManyScheduled: You have scheduled as many messages as your homeserver allows
+errScheduledNotFound: This scheduled message no longer exists
+errScheduledFinalised: This scheduled message was already sent or cancelled
+errScheduleTimePassed: Pick a time in the future
 
 # Attachments & downloads
 attachTitle: Attachments
@@ -1182,6 +1188,21 @@ chatSendMessage: Send message
 chatSendTooltip: Send message (Ctrl+Enter without format)
 chatOrigMsgNotLoaded: Original message not loaded
 chatOrigMsgNotFound: Original message not found in history
+
+# Send later
+chatSendLater:
+  message: Send Later…
+  description: Menu item on the send button that opens a dialog to pick when the homeserver sends the message.
+sendLaterTitle: Send Later
+sendLaterTime: Time
+sendLaterSchedule:
+  message: Schedule
+  description: Button that confirms sending the message at the picked date and time.
+sendLaterSummary:
+  message: "Sends {t, date, ::yMMMEd} at {t, time, short}"
+  description: Line under the date and time pickers saying when the message will be sent.
+sendLaterEncryptedNote: People who join this encrypted room before the message is sent will not be able to read it.
+chatScheduleFailed: "Could not schedule the message: {err}"
 
 # Messages & timeline
 msgAttachmentTitle: Attachment

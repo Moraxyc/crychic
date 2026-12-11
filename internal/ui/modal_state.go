@@ -21,6 +21,7 @@ type modalState struct {
 	deleteTarget      *core.Signal[*state.Message]
 	forwardTarget     *core.Signal[*forwardRequest]
 	leaveRoomTarget   *core.Signal[id.RoomID]
+	sendLaterTarget   *core.Signal[*sendLaterRequest]
 	blockInviteRoom   *core.Signal[id.RoomID]
 	msgPropsData      *core.Signal[*matrix.MessageSource]
 	sourceDoc         *core.Signal[*sourceDoc]

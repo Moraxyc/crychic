@@ -14,6 +14,7 @@ import (
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/desktop"
 	nsui "github.com/nsgo-dev/nsgo/ui"
+	"maunium.net/go/mautrix/event"
 	"maunium.net/go/mautrix/id"
 
 	"crychic/internal/config"
@@ -122,6 +123,7 @@ type App struct {
 	mediaPreviewHook       mediaPreviewPolicy
 	mutualRoomsFn          func(ctx context.Context, userID id.UserID) (*matrix.MutualRoomsResult, error)
 	jumpToDateFn           func(ctx context.Context, roomID id.RoomID, day time.Time) (id.EventID, error)
+	scheduleTextFn         func(ctx context.Context, roomID id.RoomID, text string, rel matrix.Relation, previews []*event.BeeperLinkPreview, at time.Time) error
 	serverCapsFn           func() matrix.ServerCapabilities
 	fetchServerInfoFn      func(ctx context.Context, serverName string) (matrix.ServerInfo, error)
 	getRoomSourceFn        func(ctx context.Context, roomID id.RoomID) (*matrix.RoomSource, error)
@@ -595,6 +597,7 @@ func (a *App) Root(cx *core.Scope) core.Node {
 	a.deleteTarget = core.NewSignal[*state.Message](cx, nil)
 	a.forwardTarget = core.NewSignal[*forwardRequest](cx, nil)
 	a.leaveRoomTarget = core.NewSignal[id.RoomID](cx, "")
+	a.sendLaterTarget = core.NewSignal[*sendLaterRequest](cx, nil)
 	a.blockInviteRoom = core.NewSignal[id.RoomID](cx, "")
 	a.msgPropsData = core.NewSignal[*matrix.MessageSource](cx, nil)
 	a.sourceDoc = core.NewSignal[*sourceDoc](cx, nil)
@@ -739,6 +742,7 @@ func (a *App) Root(cx *core.Scope) core.Node {
 					a.roomSourceDialog(cx),
 					a.pinnedMessagesDialog(cx),
 					a.leaveRoomDialog(cx),
+					a.sendLaterDialog(cx),
 					a.blockInviterDialog(cx),
 					a.inviteUserDialog(cx),
 					a.moderationConfirmDialog(cx),

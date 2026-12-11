@@ -748,6 +748,12 @@ errJumpDateNoMessages: 此日期前后没有消息
 errJumpDateUnsupported: 你的主服务器不支持跳转到日期
 errCannotForward: 无法转发这条消息
 errForwardTooLarge: 这条消息太大，无法转发
+errDelayedEventsUnsupported: 你的服务器不支持稍后发送消息
+errDelayTooLarge: 你的服务器不允许定时到这么远的时间
+errTooManyScheduled: 定时消息已达到服务器允许的数量上限
+errScheduledNotFound: 这条定时消息已不存在
+errScheduledFinalised: 这条定时消息已发送或已取消
+errScheduleTimePassed: 请选择将来的时间
 
 # Attachments & downloads
 attachTitle: 附件
@@ -1102,6 +1108,15 @@ chatSendMessage: 发送消息
 chatSendTooltip: 发送消息（Ctrl+Enter 纯文本发送）
 chatOrigMsgNotLoaded: 原始消息尚未加载
 chatOrigMsgNotFound: 在历史记录中未找到原始消息
+
+# Send later
+chatSendLater: 稍后发送…
+sendLaterTitle: 稍后发送
+sendLaterTime: 时间
+sendLaterSchedule: 定时发送
+sendLaterSummary: "将于 {t, date, ::yMMMEd} {t, time, short} 发送"
+sendLaterEncryptedNote: 在消息发出前加入这个加密房间的人将无法读取它。
+chatScheduleFailed: "无法定时发送消息：{err}"
 
 # Messages & timeline
 msgAttachmentTitle: 附件

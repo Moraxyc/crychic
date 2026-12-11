@@ -41,6 +41,11 @@ func newComposerState(cx *core.Scope) *composerState {
 // dismissed link, as the draft that dismissed it is being sent.
 func (cs *composerState) takeLinkPreviews(text string) []*event.BeeperLinkPreview {
 	cs.dismissedPreview.Set("")
+	return cs.linkPreviews(text)
+}
+
+// linkPreviews returns the previews to bundle with text.
+func (cs *composerState) linkPreviews(text string) []*event.BeeperLinkPreview {
 	if cs.linkPreview == nil {
 		return nil
 	}

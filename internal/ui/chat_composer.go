@@ -508,66 +508,69 @@ func (a *App) chatComposer(cx *core.Scope, cs *composerState, currentRoom func()
 							// Emojis & stickers picker (.flat circular, right-anchored)
 							a.composerEmojiButton(cx, cs, emojiPickerOpen),
 							// Circular Send / Save Edit button (.suggested-action when active, calm .flat when empty)
-							core.View{
-								LabelFunc: func() string {
-									if cs.editing.Get() != nil {
-										return locales.ChatSaveEdit(cx)
-									}
-									return locales.ChatSendMessage(cx)
-								},
-								Tooltip: a.tooltipFunc(func() string { return locales.ChatSendTooltip(cx) }),
-								OnPress: func(core.PressEvent) { sendCurrent(true) },
-								StyleFunc: func() core.Style {
-									p := a.palette()
-									active := canSend()
-									st := core.Style{
-										Width:          core.Pt(32),
-										Height:         core.Pt(32),
-										FlexShrink:     core.NoShrink,
-										CornerRadius:   999,
-										Background:     core.Transparent,
-										AlignItems:     core.AlignCenter,
-										JustifyContent: core.JustifyCenter,
-									}
-									if active {
-										st.Background = p.Blue
-										st.Cursor = core.CursorPointer
-										st.Hover = &core.Style{Opacity: core.Alpha(0.90)}
-									}
-									return st
-								},
-								Children: []core.Node{
-									core.Show{
-										When: func() bool { return cs.editing.Get() != nil },
-										Then: func(*core.Scope) core.Node {
-											return core.Icon{
-												SVG: lucide.Check(),
-												StyleFunc: func() core.Style {
-													p := a.palette()
-													c := p.Overlay0
-													if canSend() {
-														c = p.AccentFG
-													}
-													return core.Style{FontSize: 15, Color: c}
-												},
-											}
-										},
-										Else: func(*core.Scope) core.Node {
-											return core.Icon{
-												SVG: lucide.SendHorizontal(),
-												StyleFunc: func() core.Style {
-													p := a.palette()
-													c := p.Overlay0
-													if canSend() {
-														c = p.AccentFG
-													}
-													return core.Style{FontSize: 15, Color: c}
-												},
-											}
+							// Its context menu offers to send the draft later.
+							a.sendLaterMenu(cx, cs, func() core.Node {
+								return core.View{
+									LabelFunc: func() string {
+										if cs.editing.Get() != nil {
+											return locales.ChatSaveEdit(cx)
+										}
+										return locales.ChatSendMessage(cx)
+									},
+									Tooltip: a.tooltipFunc(func() string { return locales.ChatSendTooltip(cx) }),
+									OnPress: func(core.PressEvent) { sendCurrent(true) },
+									StyleFunc: func() core.Style {
+										p := a.palette()
+										active := canSend()
+										st := core.Style{
+											Width:          core.Pt(32),
+											Height:         core.Pt(32),
+											FlexShrink:     core.NoShrink,
+											CornerRadius:   999,
+											Background:     core.Transparent,
+											AlignItems:     core.AlignCenter,
+											JustifyContent: core.JustifyCenter,
+										}
+										if active {
+											st.Background = p.Blue
+											st.Cursor = core.CursorPointer
+											st.Hover = &core.Style{Opacity: core.Alpha(0.90)}
+										}
+										return st
+									},
+									Children: []core.Node{
+										core.Show{
+											When: func() bool { return cs.editing.Get() != nil },
+											Then: func(*core.Scope) core.Node {
+												return core.Icon{
+													SVG: lucide.Check(),
+													StyleFunc: func() core.Style {
+														p := a.palette()
+														c := p.Overlay0
+														if canSend() {
+															c = p.AccentFG
+														}
+														return core.Style{FontSize: 15, Color: c}
+													},
+												}
+											},
+											Else: func(*core.Scope) core.Node {
+												return core.Icon{
+													SVG: lucide.SendHorizontal(),
+													StyleFunc: func() core.Style {
+														p := a.palette()
+														c := p.Overlay0
+														if canSend() {
+															c = p.AccentFG
+														}
+														return core.Style{FontSize: 15, Color: c}
+													},
+												}
+											},
 										},
 									},
-								},
-							},
+								}
+							}),
 						},
 					},
 				},

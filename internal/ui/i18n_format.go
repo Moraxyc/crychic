@@ -882,6 +882,18 @@ func formatMatrixError(msgs locales.Messages, err error) string {
 		return msgs.ErrCannotForward()
 	case errors.Is(err, matrix.ErrForwardTooLarge):
 		return msgs.ErrForwardTooLarge()
+	case errors.Is(err, matrix.ErrDelayedEventsUnsupported):
+		return msgs.ErrDelayedEventsUnsupported()
+	case errors.Is(err, matrix.ErrDelayTooLarge):
+		return msgs.ErrDelayTooLarge()
+	case errors.Is(err, matrix.ErrTooManyScheduled):
+		return msgs.ErrTooManyScheduled()
+	case errors.Is(err, matrix.ErrDelayedEventNotFound):
+		return msgs.ErrScheduledNotFound()
+	case errors.Is(err, matrix.ErrDelayedEventFinalised):
+		return msgs.ErrScheduledFinalised()
+	case errors.Is(err, matrix.ErrScheduleTimePassed):
+		return msgs.ErrScheduleTimePassed()
 	case errors.Is(err, matrix.ErrNoRoomKeys):
 		return msgs.ErrNoRoomKeys()
 	case errors.Is(err, matrix.ErrKeyFileInvalid):
