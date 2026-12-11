@@ -321,6 +321,7 @@ func (s *Service) loadInitialFromDB(ctx context.Context) {
 	// Local positions load first so synced read markers merge into them.
 	s.loadReadPositions(ctx)
 	s.loadURLPreviews(ctx)
+	s.loadScheduledMessages(ctx)
 	for batch := range s.client.GetInitialSync(ctx, 64, 0) {
 		s.applySyncComplete(batch)
 	}

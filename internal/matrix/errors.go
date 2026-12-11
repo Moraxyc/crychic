@@ -58,6 +58,9 @@ var (
 	// ErrDelayedEventFinalised means the delayed event was already sent or
 	// cancelled, so the action conflicts with what happened to it.
 	ErrDelayedEventFinalised = errors.New("the scheduled message was already sent or cancelled")
+	// ErrScheduleTimePassed means the time to send a message later is not
+	// in the future.
+	ErrScheduleTimePassed = errors.New("the time to send has already passed")
 )
 
 // isEndpointUnsupported reports whether err means the homeserver does not

@@ -125,6 +125,7 @@ func (s *Service) applySyncComplete(syncEvt *jsoncmd.SyncComplete) (addedInvites
 		s.loadReadPositions(context.Background())
 		s.loadRevealedMedia(context.Background())
 		s.loadURLPreviews(context.Background())
+		s.loadScheduledMessages(context.Background())
 	}
 
 	pendingReplies := make(map[id.RoomID][]id.EventID)
