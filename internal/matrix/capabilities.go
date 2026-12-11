@@ -33,6 +33,8 @@ type ServerCapabilities struct {
 	// PreviewURLEnabled is MSC4452's m.preview_url; servers that do not
 	// advertise it are assumed to serve previews.
 	PreviewURLEnabled bool
+	// DelayedEvents is MSC4140 support for sending events later.
+	DelayedEvents DelayedEventsSupport
 }
 
 func defaultServerCapabilities() ServerCapabilities {
@@ -81,9 +83,11 @@ func parseServerCapabilities(caps *mautrix.RespCapabilities, media *mautrix.Resp
 		out.UploadSizeLimit = media.UploadSize
 	}
 	if caps == nil || caps.Capabilities == nil {
+		out.DelayedEvents = parseDelayedEventsSupport(nil, versions)
 		return out
 	}
 	c := caps.Capabilities
+	out.DelayedEvents = parseDelayedEventsSupport(c.Custom, versions)
 	// m.profile_fields supersedes the deprecated m.set_displayname and m.set_avatar_url.
 	rawPF := c.Custom["m.profile_fields"]
 	if rawPF == nil {
