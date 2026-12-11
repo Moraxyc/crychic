@@ -44,6 +44,20 @@ var (
 	ErrCannotForward = errors.New("this message cannot be forwarded")
 	// ErrForwardTooLarge means a forward would exceed the event size limit.
 	ErrForwardTooLarge = errors.New("the forwarded message is too large to send")
+	// ErrDelayedEventsUnsupported means the homeserver cannot schedule events.
+	ErrDelayedEventsUnsupported = errors.New("this homeserver does not support sending messages later")
+	// ErrDelayTooLarge means the delay is over the homeserver's limit.
+	ErrDelayTooLarge = errors.New("this homeserver does not allow sending that far ahead")
+	// ErrTooManyScheduled means the account already has as many scheduled
+	// events as the homeserver allows.
+	ErrTooManyScheduled = errors.New("too many messages are already scheduled")
+	// ErrDelayedEventNotFound means the homeserver no longer knows the
+	// delayed event: it was never scheduled by this account, or its record
+	// has expired.
+	ErrDelayedEventNotFound = errors.New("the scheduled message no longer exists")
+	// ErrDelayedEventFinalised means the delayed event was already sent or
+	// cancelled, so the action conflicts with what happened to it.
+	ErrDelayedEventFinalised = errors.New("the scheduled message was already sent or cancelled")
 )
 
 // isEndpointUnsupported reports whether err means the homeserver does not
