@@ -62,6 +62,9 @@ type Store struct {
 	// Per-room unread counts of threads with unread replies, keyed by root.
 	ThreadUnread map[id.RoomID]map[id.EventID]UnreadCounts
 
+	// Per-room messages the homeserver holds to send later, in send order.
+	Scheduled map[id.RoomID][]ScheduledMessage
+
 	// HomeHidesSpaceRooms leaves rooms listed in a joined space out of Home.
 	HomeHidesSpaceRooms bool
 }
@@ -88,6 +91,7 @@ func NewStore() *Store {
 		Threads:          make(map[id.RoomID]map[id.EventID]ThreadSummary),
 		ThreadsRev:       make(map[id.RoomID]uint64),
 		ThreadUnread:     make(map[id.RoomID]map[id.EventID]UnreadCounts),
+		Scheduled:        make(map[id.RoomID][]ScheduledMessage),
 	}
 	s.RebuildSpacesLocked()
 	return s
@@ -151,6 +155,7 @@ func (s *Store) Clear() {
 	s.Threads = make(map[id.RoomID]map[id.EventID]ThreadSummary)
 	s.ThreadsRev = make(map[id.RoomID]uint64)
 	s.ThreadUnread = make(map[id.RoomID]map[id.EventID]UnreadCounts)
+	s.Scheduled = make(map[id.RoomID][]ScheduledMessage)
 	s.RebuildSpacesLocked()
 }
 
