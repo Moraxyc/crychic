@@ -1204,6 +1204,30 @@ sendLaterSummary:
 sendLaterEncryptedNote: People who join this encrypted room before the message is sent will not be able to read it.
 chatScheduleFailed: "Could not schedule the message: {err}"
 
+# Scheduled messages
+chatScheduledCount:
+  message: "{count, plural, one {# scheduled message} other {# scheduled messages}}"
+  description: Bar above the composer counting the messages the homeserver will send later in this room or thread.
+chatScheduledFailedCount:
+  message: "{count, plural, one {# could not be sent} other {# could not be sent}}"
+  description: Follows the scheduled count in red when the homeserver failed to send some of them.
+chatScheduledShow: Show scheduled messages
+scheduledTitle: Scheduled Messages
+scheduledWhenToday: "Today at {t, time, short}"
+scheduledWhenTomorrow: "Tomorrow at {t, time, short}"
+scheduledWhenDate: "{t, date, ::MMMEd} at {t, time, short}"
+scheduledFailed: Could not be sent
+scheduledSendNow: Send Now
+scheduledEdit:
+  message: Edit
+  description: Cancels the scheduled message and puts its text back in the composer.
+scheduledCancel: Cancel Sending
+scheduledRemove:
+  message: Remove
+  description: Removes a scheduled message the homeserver could not send from the list.
+scheduledEditDraftBusy: Send or clear your draft before editing a scheduled message
+scheduledActionFailed: "Could not change the scheduled message: {err}"
+
 # Messages & timeline
 msgAttachmentTitle: Attachment
 msgAudioFile: Audio file

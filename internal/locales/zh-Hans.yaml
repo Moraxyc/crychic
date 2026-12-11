@@ -1118,6 +1118,22 @@ sendLaterSummary: "将于 {t, date, ::yMMMEd} {t, time, short} 发送"
 sendLaterEncryptedNote: 在消息发出前加入这个加密房间的人将无法读取它。
 chatScheduleFailed: "无法定时发送消息：{err}"
 
+# Scheduled messages
+chatScheduledCount: "{count, plural, other {# 条定时消息}}"
+chatScheduledFailedCount: "{count, plural, other {# 条发送失败}}"
+chatScheduledShow: 查看定时消息
+scheduledTitle: 定时消息
+scheduledWhenToday: "今天 {t, time, short}"
+scheduledWhenTomorrow: "明天 {t, time, short}"
+scheduledWhenDate: "{t, date, ::MMMEd} {t, time, short}"
+scheduledFailed: 发送失败
+scheduledSendNow: 立即发送
+scheduledEdit: 编辑
+scheduledCancel: 取消发送
+scheduledRemove: 移除
+scheduledEditDraftBusy: 请先发送或清空草稿，再编辑定时消息
+scheduledActionFailed: "无法更改定时消息：{err}"
+
 # Messages & timeline
 msgAttachmentTitle: 附件
 msgAudioFile: 音频文件

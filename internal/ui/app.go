@@ -124,6 +124,7 @@ type App struct {
 	mutualRoomsFn          func(ctx context.Context, userID id.UserID) (*matrix.MutualRoomsResult, error)
 	jumpToDateFn           func(ctx context.Context, roomID id.RoomID, day time.Time) (id.EventID, error)
 	scheduleTextFn         func(ctx context.Context, roomID id.RoomID, text string, rel matrix.Relation, previews []*event.BeeperLinkPreview, at time.Time) error
+	scheduledActionFn      func(ctx context.Context, action scheduledAction, roomID id.RoomID, delayID id.DelayID) error
 	serverCapsFn           func() matrix.ServerCapabilities
 	fetchServerInfoFn      func(ctx context.Context, serverName string) (matrix.ServerInfo, error)
 	getRoomSourceFn        func(ctx context.Context, roomID id.RoomID) (*matrix.RoomSource, error)
@@ -598,6 +599,7 @@ func (a *App) Root(cx *core.Scope) core.Node {
 	a.forwardTarget = core.NewSignal[*forwardRequest](cx, nil)
 	a.leaveRoomTarget = core.NewSignal[id.RoomID](cx, "")
 	a.sendLaterTarget = core.NewSignal[*sendLaterRequest](cx, nil)
+	a.scheduledListTarget = core.NewSignal[*scheduledListRequest](cx, nil)
 	a.blockInviteRoom = core.NewSignal[id.RoomID](cx, "")
 	a.msgPropsData = core.NewSignal[*matrix.MessageSource](cx, nil)
 	a.sourceDoc = core.NewSignal[*sourceDoc](cx, nil)
@@ -743,6 +745,7 @@ func (a *App) Root(cx *core.Scope) core.Node {
 					a.pinnedMessagesDialog(cx),
 					a.leaveRoomDialog(cx),
 					a.sendLaterDialog(cx),
+					a.scheduledListDialog(cx),
 					a.blockInviterDialog(cx),
 					a.inviteUserDialog(cx),
 					a.moderationConfirmDialog(cx),
