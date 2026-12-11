@@ -70,7 +70,7 @@ func TestUIAuthData(t *testing.T) {
 		{"password", &UIAuth{Session: "S", Stage: mautrix.AuthTypePassword, Password: "pw"},
 			`{"type":"m.login.password","session":"S","identifier":{"type":"m.id.user","user":"@alice:example.org"},"password":"pw"}`},
 		{"oauth", &UIAuth{Session: "S", Stage: mautrix.AuthTypeOAuth}, `{"type":"m.oauth","session":"S"}`},
-		{"fallback", &UIAuth{Session: "S", Stage: mautrix.AuthTypeSSO}, `{"type":"","session":"S"}`},
+		{"fallback", &UIAuth{Session: "S", Stage: mautrix.AuthTypeSSO}, `{"session":"S"}`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

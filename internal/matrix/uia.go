@@ -59,6 +59,13 @@ type uiaPasswordAuth struct {
 	Password   string                 `json:"password"`
 }
 
+// uiaSessionAuth reissues a request after the user completed a stage in
+// the browser. The spec lets the type be omitted then, and mautrix.BaseAuthData
+// would send it empty.
+type uiaSessionAuth struct {
+	Session string `json:"session"`
+}
+
 // authData returns the request's auth dict for userID, or nil for a nil
 // auth so the server can say whether it wants any.
 func (a *UIAuth) authData(userID id.UserID) any {
@@ -75,7 +82,7 @@ func (a *UIAuth) authData(userID id.UserID) any {
 		// Some servers, such as Continuwuity, want the type with the session.
 		return &mautrix.BaseAuthData{Type: mautrix.AuthTypeOAuth, Session: a.Session}
 	default:
-		return &mautrix.BaseAuthData{Session: a.Session}
+		return &uiaSessionAuth{Session: a.Session}
 	}
 }
 
