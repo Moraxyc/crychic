@@ -44,6 +44,9 @@ var (
 	ErrCannotForward = errors.New("this message cannot be forwarded")
 	// ErrForwardTooLarge means a forward would exceed the event size limit.
 	ErrForwardTooLarge = errors.New("the forwarded message is too large to send")
+	// ErrRecoverySecretsMissing means this device lacks a secret that the
+	// recovery key must store, such as the master cross-signing key.
+	ErrRecoverySecretsMissing = errors.New("this device does not have all encryption keys")
 )
 
 // isEndpointUnsupported reports whether err means the homeserver does not
