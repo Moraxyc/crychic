@@ -20,22 +20,10 @@ import (
 // MSC2545 custom emoji expansion, and @user mention links unless formatted is
 // false), bundling previews from LinkPreviewForSend.
 func (s *Service) SendText(ctx context.Context, roomID id.RoomID, text string, rel Relation, formatted bool, previews []*event.BeeperLinkPreview) error {
-	text = strings.TrimSpace(text)
-	if text == "" || roomID == "" {
+	content, relatesTo, mentions := s.buildTextMessage(ctx, roomID, text, rel, formatted)
+	if content == nil {
 		return nil
 	}
-
-	relatesTo, mentions := s.relatesTo(roomID, rel)
-
-	var packs []state.CustomEmojiPack
-	if formatted && strings.Contains(text, ":") {
-		packs = s.GetCustomEmojiPacks(ctx, roomID)
-	}
-	var members []state.Member
-	if formatted && strings.Contains(text, "@") {
-		members = s.roomMembersSnapshot(roomID)
-	}
-	content := BuildTextContentFull(text, formatted, packs, members)
 	// Pass "" as the raw text argument so hicli.SendMessage preserves our
 	// pre-built content.Body, content.Format, and content.FormattedBody instead
 	// of re-rendering Markdown and overwriting them.
@@ -48,6 +36,28 @@ func (s *Service) SendText(ctx context.Context, roomID id.RoomID, text string, r
 		s.notify()
 	}
 	return nil
+}
+
+// buildTextMessage renders text for roomID the way SendText sends it, and
+// returns the relation and mentions of rel to send with it. It returns a nil
+// content when there is nothing to send.
+func (s *Service) buildTextMessage(ctx context.Context, roomID id.RoomID, text string, rel Relation, formatted bool) (*event.MessageEventContent, *event.RelatesTo, *event.Mentions) {
+	text = strings.TrimSpace(text)
+	if text == "" || roomID == "" {
+		return nil, nil, nil
+	}
+
+	relatesTo, mentions := s.relatesTo(roomID, rel)
+
+	var packs []state.CustomEmojiPack
+	if formatted && strings.Contains(text, ":") {
+		packs = s.GetCustomEmojiPacks(ctx, roomID)
+	}
+	var members []state.Member
+	if formatted && strings.Contains(text, "@") {
+		members = s.roomMembersSnapshot(roomID)
+	}
+	return BuildTextContentFull(text, formatted, packs, members), relatesTo, mentions
 }
 
 // SendSticker sends a Matrix m.sticker event to roomID, optionally replying to
