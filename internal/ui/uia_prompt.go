@@ -82,8 +82,12 @@ func (p uiaPrompt) handle(cx *core.Scope, err error, errText *core.Signal[string
 }
 
 // uiaPromptView shows the step the server asked for: a password entry that
-// submits with Enter, or a row that opens the browser fallback.
-func (a *App) uiaPromptView(cx *core.Scope, p uiaPrompt, submit func()) core.Node {
+// submits with Enter, or a row that opens the browser fallback. passwordLabel
+// names the entry when "Password" alone would be ambiguous, or is nil.
+func (a *App) uiaPromptView(cx *core.Scope, p uiaPrompt, passwordLabel func() string, submit func()) core.Node {
+	if passwordLabel == nil {
+		passwordLabel = func() string { return locales.AuthPassword(cx) }
+	}
 	openFallback := func() {
 		n := p.need.GetUntracked()
 		if n == nil || a.matrix == nil {
@@ -96,8 +100,7 @@ func (a *App) uiaPromptView(cx *core.Scope, p uiaPrompt, submit func()) core.Nod
 			When: p.usesPassword,
 			Then: func(cx *core.Scope) core.Node {
 				return a.adwBoxedList(cx, a.adwEntryRowFunc(cx,
-					func() string { return locales.AuthPassword(cx) }, nil,
-					p.password, true, submit))
+					passwordLabel, nil, p.password, true, submit))
 			},
 		},
 		core.Show{

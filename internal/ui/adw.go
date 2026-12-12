@@ -592,6 +592,16 @@ func (a *App) adwExternalLinkIcon() core.Node {
 	})
 }
 
+// adwChevronIcon is the trailing chevron of a row that opens a dialog or page.
+func (a *App) adwChevronIcon() core.Node {
+	return adwRowTrailingIcon(core.Icon{
+		SVG: lucide.ChevronRight(),
+		StyleFunc: func() core.Style {
+			return core.Style{FontSize: 15, Color: a.palette().Overlay1}
+		},
+	})
+}
+
 type adwToggleOption struct {
 	Label     string
 	LabelFunc func() string

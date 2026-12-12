@@ -339,6 +339,7 @@ verifyDialogTitle: Device Verification
 
 # Account & Settings
 settingsTabProfile: Profile
+settingsTabAccount: Account
 settingsTabAppearance: Appearance
 settingsTabNotifications: Notifications
 settingsTabPrivacy: Privacy
@@ -460,6 +461,18 @@ settingsStorageCacheSummary:
   message: "{count, plural, one {# item} other {# items}} · {size} MiB"
   description: Cached media item count and total size in MiB.
 settingsDevicesRefresh: Refresh devices
+settingsAccountRefresh: Refresh account
+accountGroupPassword: Password
+accountChangePassword: Change Password
+accountNewPassword: New Password
+accountConfirmPassword: Confirm Password
+accountCurrentPassword: Current Password
+accountSignOutOtherDevices: Sign Out Other Devices
+accountPasswordMismatch: Passwords do not match
+accountPasswordWeak: Password is too weak
+accountPasswordWeakReason: "Password is too weak: {reason}"
+accountChangingPassword: Changing...
+accountPasswordChanged: Password changed
 settingsDevicesEmpty: No devices found.
 settingsDevicesThisDevice: This Device
 settingsDevicesOtherGroup: Other Devices

@@ -139,6 +139,9 @@ type App struct {
 	accountManagementFn       func(ctx context.Context) (*matrix.AccountManagement, error)
 	deleteOwnDevicesFn        func(ctx context.Context, deviceIDs []id.DeviceID, auth *matrix.UIAuth) error
 
+	account          accountState
+	changePasswordFn func(ctx context.Context, newPassword string, logoutDevices bool, auth *matrix.UIAuth) error
+
 	// Optional hook used in tests to supply MSC2545 custom emoji packs without a live DB.
 	customEmojiPacksFn func(id.RoomID) []state.CustomEmojiPack
 	stickerPacksFn     func(id.RoomID) []state.CustomEmojiPack
@@ -572,6 +575,8 @@ func (a *App) Root(cx *core.Scope) core.Node {
 	a.ignoreTarget = core.NewSignal[id.UserID](cx, "")
 	a.unignoringUser = core.NewSignal[id.UserID](cx, "")
 	a.ownDevices = newOwnDevicesState(cx)
+	a.account = newAccountState(cx)
+	a.changePasswordOpen = core.NewSignal(cx, false)
 	a.dismissedPin = make(map[id.RoomID]id.EventID)
 	a.dismissedPinRev = core.NewSignal[uint64](cx, 0)
 
@@ -674,6 +679,7 @@ func (a *App) Root(cx *core.Scope) core.Node {
 					a.roomKeysDialog(cx),
 					a.deviceDetailsDialog(cx),
 					a.deviceSignOutDialog(cx),
+					a.changePasswordDialog(cx),
 					a.membersDialog(cx),
 					a.downloadsDialog(cx),
 					a.attachmentsDialog(cx),

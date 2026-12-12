@@ -23,6 +23,8 @@ type ServerCapabilities struct {
 	CanSetDisplayName bool
 	CanSetAvatar      bool
 	CanSetTimeZone    bool
+	// CanChangePassword is m.change_password, which defaults to true.
+	CanChangePassword bool
 	// DefaultRoomVersion is empty when the server does not advertise
 	// m.room_versions. The spec fallback ("1" as the only stable version)
 	// would turn every upgrade offer into a downgrade, so none is offered.
@@ -36,7 +38,7 @@ type ServerCapabilities struct {
 }
 
 func defaultServerCapabilities() ServerCapabilities {
-	return ServerCapabilities{CanSetDisplayName: true, CanSetAvatar: true, PreviewURLEnabled: true}
+	return ServerCapabilities{CanSetDisplayName: true, CanSetAvatar: true, CanChangePassword: true, PreviewURLEnabled: true}
 }
 
 // RoomUpgradeTarget returns the room version to offer when upgrading a room
@@ -84,6 +86,7 @@ func parseServerCapabilities(caps *mautrix.RespCapabilities, media *mautrix.Resp
 		return out
 	}
 	c := caps.Capabilities
+	out.CanChangePassword = c.ChangePassword.IsEnabled()
 	// m.profile_fields supersedes the deprecated m.set_displayname and m.set_avatar_url.
 	rawPF := c.Custom["m.profile_fields"]
 	if rawPF == nil {

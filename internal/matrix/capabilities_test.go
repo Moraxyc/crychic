@@ -63,6 +63,28 @@ func TestParseServerCapabilitiesProfile(t *testing.T) {
 	}
 }
 
+func TestParseServerCapabilitiesChangePassword(t *testing.T) {
+	tests := []struct {
+		name string
+		raw  string
+		want bool
+	}{
+		{"absent", `{"capabilities":{}}`, true},
+		{"enabled", `{"capabilities":{"m.change_password":{"enabled":true}}}`, true},
+		{"disabled", `{"capabilities":{"m.change_password":{"enabled":false}}}`, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := parseServerCapabilities(parseCapsJSON(t, tt.raw), nil, nil); got.CanChangePassword != tt.want {
+				t.Fatalf("CanChangePassword = %v, want %v", got.CanChangePassword, tt.want)
+			}
+		})
+	}
+	if !defaultServerCapabilities().CanChangePassword {
+		t.Fatal("password changes should be offered before capabilities load")
+	}
+}
+
 func TestParseServerCapabilitiesUploadLimit(t *testing.T) {
 	caps := parseCapsJSON(t, `{"capabilities":{}}`)
 	if got := parseServerCapabilities(caps, &mautrix.RespMediaConfig{UploadSize: 50_000_000}, nil); got.UploadSizeLimit != 50_000_000 {

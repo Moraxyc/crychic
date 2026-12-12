@@ -108,6 +108,7 @@ type settingsSection struct {
 
 var settingsSections = []settingsSection{
 	{key: "profile", label: locales.SettingsTabProfile, icon: lucide.User, page: func(s *settingsState, cx *core.Scope) core.Node { return s.profilePage(cx) }},
+	{key: "account", label: locales.SettingsTabAccount, icon: lucide.UserCog, page: func(s *settingsState, cx *core.Scope) core.Node { return s.accountPage(cx) }},
 	{key: "appearance", label: locales.SettingsTabAppearance, icon: lucide.Palette, page: func(s *settingsState, cx *core.Scope) core.Node { return s.appearancePage(cx) }},
 	{key: "notifications", label: locales.SettingsTabNotifications, icon: lucide.Bell, page: func(s *settingsState, cx *core.Scope) core.Node { return s.notificationsPage(cx) }},
 	{key: "privacy", label: locales.SettingsTabPrivacy, icon: lucide.Shield, page: func(s *settingsState, cx *core.Scope) core.Node { return s.privacyPage(cx) }},
@@ -519,6 +520,16 @@ func (s *settingsState) installEffects() {
 	})
 
 	s.cx.Effect(func() {
+		if s.app.settingsOpen.Get() && s.activeSection() == "account" {
+			s.cx.Untrack(func() {
+				if s.app.accountVia() == nil {
+					s.app.refreshAccount(s.cx)
+				}
+			})
+		}
+	})
+
+	s.cx.Effect(func() {
 		if s.app.settingsOpen.Get() && s.activeSection() == "server" {
 			s.app.refreshServerInfo(s.cx, s.serverView)
 		}
@@ -843,6 +854,7 @@ func (s *settingsState) buildContentPane(cx *core.Scope, compact bool) core.Node
 							},
 						},
 					},
+					s.refreshControl(s.cx, "account", s.app.account.loading.Get, locales.SettingsAccountRefresh, func() { s.app.refreshAccount(s.cx) }),
 					s.refreshControl(s.cx, "devices", s.app.ownDevices.loading.Get, locales.SettingsDevicesRefresh, s.refreshDevices),
 					s.refreshControl(s.cx, "server", s.serverView.loading.Get, locales.SettingsServerRefresh, func() {
 						s.app.refreshServerInfo(s.cx, s.serverView)

@@ -93,7 +93,7 @@ func (a *App) deviceSignOutDialog(cx *core.Scope) core.Node {
 							return core.Style{FontSize: 13.5, Color: a.palette().Text}
 						},
 					},
-					a.uiaPromptView(cx, uia, confirm),
+					a.uiaPromptView(cx, uia, nil, confirm),
 					a.inlineError(errText),
 				},
 			},

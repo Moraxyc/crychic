@@ -273,6 +273,7 @@ verifyThisDeviceDesc: 确认本人身份以读取加密消息。
 verifyDialogTitle: 设备验证
 
 settingsTabProfile: 个人资料
+settingsTabAccount: 账号
 settingsTabAppearance: 外观
 settingsTabNotifications: 通知
 settingsTabPrivacy: 隐私
@@ -390,6 +391,18 @@ settingsStorageCachedMedia: 已缓存媒体
 settingsStorageCacheCleared: 缓存已清除
 settingsStorageCacheSummary: "{count, plural, other {# 项}} · {size} MiB"
 settingsDevicesRefresh: 刷新设备列表
+settingsAccountRefresh: 刷新账号信息
+accountGroupPassword: 密码
+accountChangePassword: 修改密码
+accountNewPassword: 新密码
+accountConfirmPassword: 确认密码
+accountCurrentPassword: 当前密码
+accountSignOutOtherDevices: 登出其他设备
+accountPasswordMismatch: 两次输入的密码不一致
+accountPasswordWeak: 密码强度不够
+accountPasswordWeakReason: "密码强度不够：{reason}"
+accountChangingPassword: 正在修改…
+accountPasswordChanged: 密码已修改
 settingsDevicesEmpty: 未找到设备。
 settingsDevicesThisDevice: 当前设备
 settingsDevicesOtherGroup: 其他设备
