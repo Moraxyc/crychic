@@ -140,6 +140,10 @@ type App struct {
 	deleteOwnDevicesFn        func(ctx context.Context, deviceIDs []id.DeviceID, auth *matrix.UIAuth) error
 	// resetEncryptionFn replaces matrix.Service.ResetEncryption in tests.
 	resetEncryptionFn func(ctx context.Context, r *matrix.EncryptionReset, auth *matrix.UIAuth) error
+	// changeRecoveryKeyFn and canChangeRecoveryKeyFn replace
+	// matrix.Service.ChangeRecoveryKey and CanChangeRecoveryKey in tests.
+	changeRecoveryKeyFn    func(ctx context.Context, key *matrix.RecoveryKey) error
+	canChangeRecoveryKeyFn func() bool
 
 	// Optional hook used in tests to supply MSC2545 custom emoji packs without a live DB.
 	customEmojiPacksFn func(id.RoomID) []state.CustomEmojiPack
@@ -571,6 +575,7 @@ func (a *App) Root(cx *core.Scope) core.Node {
 	a.bannedRoomTarget = core.NewSignal[id.RoomID](cx, "")
 	a.reportTarget = core.NewSignal[*reportTarget](cx, nil)
 	a.roomKeysAction = core.NewSignal[*roomKeysAction](cx, nil)
+	a.recoveryAction = core.NewSignal(cx, recoveryActionNone)
 	a.ignoreTarget = core.NewSignal[id.UserID](cx, "")
 	a.unignoringUser = core.NewSignal[id.UserID](cx, "")
 	a.ownDevices = newOwnDevicesState(cx)
@@ -674,6 +679,7 @@ func (a *App) Root(cx *core.Scope) core.Node {
 					a.globalSearchDialog(cx),
 					a.settingsDialog(cx),
 					a.roomKeysDialog(cx),
+					a.recoveryDialog(cx),
 					a.deviceDetailsDialog(cx),
 					a.deviceSignOutDialog(cx),
 					a.membersDialog(cx),

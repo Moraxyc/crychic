@@ -45,6 +45,7 @@ func (s *settingsState) securityPage(cx *core.Scope) core.Node {
 				}),
 				s.app.adwActionRowFunc(cx, func() string { return locales.SettingsSecurityImportKeys(cx) }, nil, chevron(), s.pickRoomKeyFile),
 			),
+			s.recoveryGroup(cx, chevron),
 		},
 	}
 }

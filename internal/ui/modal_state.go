@@ -39,6 +39,7 @@ type modalState struct {
 	bannedRoomTarget  *core.Signal[id.RoomID]
 	reportTarget      *core.Signal[*reportTarget]
 	roomKeysAction    *core.Signal[*roomKeysAction]
+	recoveryAction    *core.Signal[recoveryAction]
 	ignoreTarget      *core.Signal[id.UserID]
 	unignoringUser    *core.Signal[id.UserID]
 }

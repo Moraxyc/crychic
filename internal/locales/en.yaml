@@ -336,6 +336,13 @@ recoveryApplyingDesc: This takes a moment.
 recoveryFailedTitle: Recovery Not Set Up
 recoveryFailedDesc: Try again to finish. Your recovery key stays the same.
 recoveryTryAgain: Try Again
+recoveryChangeTitle: Change Recovery Key?
+recoveryChangeDesc: Your current recovery key will stop working. Your messages and verified devices stay as they are.
+recoveryChangeAction: Create New Key
+recoveryNeedsResetDesc: This device does not have all of your encryption keys, so a new recovery key means resetting encryption. Your other devices and contacts will need to verify you again.
+recoveryChangedToast: Recovery key changed
+recoverySetUpToast: Recovery key set up
+recoveryResetToast: Encryption reset
 verifyResetEncryption: Reset Encryption
 verifyResetEncryptionDesc: Use this if you have no other device or recovery key
 verifyEnterRecoveryTitle: Enter Recovery Key
@@ -1425,6 +1432,11 @@ settingsSecurityRoomKeysDesc: A key file lets another device read your encrypted
 settingsSecurityExportKeys: Export Room Keys
 settingsSecurityImportKeys: Import Room Keys
 settingsSecurityChooseKeyFile: Choose Key File
+settingsSecurityGroupRecovery: Recovery
+settingsSecurityRecoveryDesc: A recovery key lets a new device read your encrypted messages
+settingsSecurityChangeRecoveryKey: Change Recovery Key
+settingsSecuritySetUpRecoveryKey: Set Up Recovery Key
+settingsSecurityResetEncryption: Reset Encryption
 roomKeysExportDesc: Anyone with this file and its passphrase can read your encrypted messages.
 roomKeysImportDesc:
   message: "Enter the passphrase for {file}."

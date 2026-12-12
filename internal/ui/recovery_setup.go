@@ -47,6 +47,39 @@ func (a *App) resetEncryption(ctx context.Context, r *matrix.EncryptionReset, au
 	return a.matrix.ResetEncryption(ctx, r, auth)
 }
 
+func (a *App) changeRecoveryKeyPlan() (*recoveryPlan, error) {
+	key, err := matrix.NewRecoveryKey()
+	if err != nil {
+		return nil, err
+	}
+	return &recoveryPlan{
+		Key: key.String(),
+		// Storing secrets this device already holds needs no authentication.
+		Apply: func(ctx context.Context, _ *matrix.UIAuth) error {
+			return a.changeRecoveryKey(ctx, key)
+		},
+	}, nil
+}
+
+func (a *App) changeRecoveryKey(ctx context.Context, key *matrix.RecoveryKey) error {
+	if a.changeRecoveryKeyFn != nil {
+		return a.changeRecoveryKeyFn(ctx, key)
+	}
+	if a.matrix == nil {
+		return matrix.ErrClientUnavailable
+	}
+	return a.matrix.ChangeRecoveryKey(ctx, key)
+}
+
+// canChangeRecoveryKey reports whether this device holds every secret a new
+// recovery key protects, so it can change the key without a reset.
+func (a *App) canChangeRecoveryKey() bool {
+	if a.canChangeRecoveryKeyFn != nil {
+		return a.canChangeRecoveryKeyFn()
+	}
+	return a.matrix != nil && a.matrix.CanChangeRecoveryKey()
+}
+
 // recoveryIntro is the first step of the setup panel, which says what the
 // user is about to do.
 type recoveryIntro struct {
@@ -61,6 +94,9 @@ type recoverySetupSpec struct {
 	// a dialog.
 	HeadingSize core.Points
 	ErrMsg      *core.Signal[string]
+	// Busy is true while the panel applies its plan, so a host can keep
+	// itself open. Nil keeps it to the panel.
+	Busy *core.Signal[bool]
 	// CancelLabel names the button that leaves the panel. Nil shows none.
 	CancelLabel func() string
 	OnCancel    func()
@@ -81,7 +117,10 @@ const (
 func (a *App) recoverySetupPanel(cx *core.Scope, spec recoverySetupSpec) core.Node {
 	step := core.NewSignal(cx, recoveryStepIntro)
 	plan := core.NewSignal[*recoveryPlan](cx, nil)
-	busy := core.NewSignal(cx, false)
+	busy := spec.Busy
+	if busy == nil {
+		busy = core.NewSignal(cx, false)
+	}
 	uia := a.newUIAPrompt(cx)
 	errMsg := spec.ErrMsg
 	showErr := func(err error) { errMsg.Set(formatMatrixError(locales.For(cx), err)) }

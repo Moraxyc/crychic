@@ -271,6 +271,13 @@ recoveryApplyingDesc: 请稍候。
 recoveryFailedTitle: 恢复未设置
 recoveryFailedDesc: 请重试以完成设置，恢复密钥保持不变。
 recoveryTryAgain: 重试
+recoveryChangeTitle: 要更换恢复密钥吗？
+recoveryChangeDesc: 当前的恢复密钥将失效。你的消息和已验证的设备不受影响。
+recoveryChangeAction: 创建新密钥
+recoveryNeedsResetDesc: 此设备没有你的全部加密密钥，因此创建新的恢复密钥需要重置加密。你的其他设备和联系人需要重新验证你。
+recoveryChangedToast: 已更换恢复密钥
+recoverySetUpToast: 已设置恢复密钥
+recoveryResetToast: 已重置加密
 verifyResetEncryption: 重置加密
 verifyResetEncryptionDesc: 没有其他设备或恢复密钥时使用
 verifyEnterRecoveryTitle: 输入恢复密钥
@@ -1343,6 +1350,11 @@ settingsSecurityRoomKeysDesc: 密钥文件可让其他设备读取你的加密�
 settingsSecurityExportKeys: 导出房间密钥
 settingsSecurityImportKeys: 导入房间密钥
 settingsSecurityChooseKeyFile: 选择密钥文件
+settingsSecurityGroupRecovery: 恢复
+settingsSecurityRecoveryDesc: 恢复密钥可让新设备读取你的加密消息
+settingsSecurityChangeRecoveryKey: 更换恢复密钥
+settingsSecuritySetUpRecoveryKey: 设置恢复密钥
+settingsSecurityResetEncryption: 重置加密
 roomKeysExportDesc: 任何人拿到此文件和口令，都能读取你的加密消息。
 roomKeysImportDesc: "输入 {file} 的口令。"
 roomKeysPassphrase: 口令
