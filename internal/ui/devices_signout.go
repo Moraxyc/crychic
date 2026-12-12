@@ -56,9 +56,9 @@ func (a *App) deviceSignOutDialog(cx *core.Scope) core.Node {
 		if busy.Get() || len(deviceIDs) == 0 {
 			return
 		}
-		var auth *matrix.DeviceAuth
+		var auth *matrix.UIAuth
 		if u := uia.Get(); u != nil {
-			auth = &matrix.DeviceAuth{Session: u.Session}
+			auth = &matrix.UIAuth{Session: u.Session}
 			if u.PasswordFlow {
 				if password.Get() == "" {
 					return

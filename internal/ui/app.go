@@ -137,7 +137,7 @@ type App struct {
 	// startDeviceVerificationFn replaces matrix.Service.StartSelfVerification in tests.
 	startDeviceVerificationFn func(ctx context.Context) error
 	accountManagementFn       func(ctx context.Context) (*matrix.AccountManagement, error)
-	deleteOwnDevicesFn        func(ctx context.Context, deviceIDs []id.DeviceID, auth *matrix.DeviceAuth) error
+	deleteOwnDevicesFn        func(ctx context.Context, deviceIDs []id.DeviceID, auth *matrix.UIAuth) error
 
 	// Optional hook used in tests to supply MSC2545 custom emoji packs without a live DB.
 	customEmojiPacksFn func(id.RoomID) []state.CustomEmojiPack

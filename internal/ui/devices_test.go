@@ -145,10 +145,10 @@ func TestDeviceDetailsVerify(t *testing.T) {
 }
 
 func TestDeviceSignOutWithPassword(t *testing.T) {
-	var calls []*matrix.DeviceAuth
+	var calls []*matrix.UIAuth
 	var gotIDs []id.DeviceID
 	a, app := newDevicesTestApp(t, func(a *App) {
-		a.deleteOwnDevicesFn = func(_ context.Context, deviceIDs []id.DeviceID, auth *matrix.DeviceAuth) error {
+		a.deleteOwnDevicesFn = func(_ context.Context, deviceIDs []id.DeviceID, auth *matrix.UIAuth) error {
 			calls = append(calls, auth)
 			gotIDs = deviceIDs
 			switch {
@@ -191,7 +191,7 @@ func TestDeviceSignOutWithPassword(t *testing.T) {
 func TestDeviceSignOutOthers(t *testing.T) {
 	var gotIDs []id.DeviceID
 	_, app := newDevicesTestApp(t, func(a *App) {
-		a.deleteOwnDevicesFn = func(_ context.Context, deviceIDs []id.DeviceID, _ *matrix.DeviceAuth) error {
+		a.deleteOwnDevicesFn = func(_ context.Context, deviceIDs []id.DeviceID, _ *matrix.UIAuth) error {
 			gotIDs = deviceIDs
 			return nil
 		}
@@ -214,7 +214,7 @@ func TestDeviceSignOutOpensAccountManagement(t *testing.T) {
 				Actions: []oauth.AccountManagementAction{oauth.AccountManagementActionDeviceDelete, oauth.AccountManagementActionDeviceList},
 			}, nil
 		}
-		a.deleteOwnDevicesFn = func(context.Context, []id.DeviceID, *matrix.DeviceAuth) error {
+		a.deleteOwnDevicesFn = func(context.Context, []id.DeviceID, *matrix.UIAuth) error {
 			t.Fatal("OAuth 2.0 servers must not get delete requests")
 			return nil
 		}
