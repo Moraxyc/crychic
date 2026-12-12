@@ -473,6 +473,9 @@ accountPasswordWeak: Password is too weak
 accountPasswordWeakReason: "Password is too weak: {reason}"
 accountChangingPassword: Changing...
 accountPasswordChanged: Password changed
+accountManagedByServer: Account Managed by Your Server
+accountManagedByServerDesc: Your server has not shared where to change these settings.
+accountDeactivate: Deactivate Account
 settingsDevicesEmpty: No devices found.
 settingsDevicesThisDevice: This Device
 settingsDevicesOtherGroup: Other Devices

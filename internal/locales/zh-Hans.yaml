@@ -403,6 +403,9 @@ accountPasswordWeak: 密码强度不够
 accountPasswordWeakReason: "密码强度不够：{reason}"
 accountChangingPassword: 正在修改…
 accountPasswordChanged: 密码已修改
+accountManagedByServer: 账号由服务器管理
+accountManagedByServerDesc: 服务器没有提供修改这些设置的地方。
+accountDeactivate: 停用账号
 settingsDevicesEmpty: 未找到设备。
 settingsDevicesThisDevice: 当前设备
 settingsDevicesOtherGroup: 其他设备
