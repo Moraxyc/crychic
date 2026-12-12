@@ -674,6 +674,10 @@ func (s *Service) GetMessageSource(ctx context.Context, roomID id.RoomID, eventI
 	if ev.StateKey != nil {
 		origEnv["state_key"] = *ev.StateKey
 	}
+	sticky := stickyEnvelope(ev.StickyDuration.Duration)
+	if sticky != nil {
+		origEnv[stickyEnvelopeKey] = sticky
+	}
 	if len(ev.Unsigned) > 2 {
 		origEnv["unsigned"] = decodeJSONForDisplay(ev.Unsigned)
 	}
@@ -688,10 +692,28 @@ func (s *Service) GetMessageSource(ctx context.Context, roomID id.RoomID, eventI
 			"origin_server_ts": ev.Timestamp.UnixMilli(),
 			"content":          decodeJSONForDisplay(ev.Decrypted),
 		}
+		// The sticky object sits outside the encrypted payload, so it is
+		// part of the event either way.
+		if sticky != nil {
+			decEnv[stickyEnvelopeKey] = sticky
+		}
 		src.DecryptedJSON = marshalPrettyJSON(decEnv)
 	}
 
 	return src
+}
+
+// stickyEnvelopeKey is the MSC4354 unstable name of the sticky object.
+const stickyEnvelopeKey = "msc4354_sticky"
+
+// stickyEnvelope rebuilds an event's sticky object from its sticky duration
+// as the local database keeps it, capped at one hour, or returns nil for an
+// event that was not sent sticky.
+func stickyEnvelope(duration time.Duration) map[string]any {
+	if duration <= 0 {
+		return nil
+	}
+	return map[string]any{"duration_ms": duration.Milliseconds()}
 }
 
 // JoinRoom joins a room by ID or #alias:server, through the via servers when
