@@ -68,6 +68,10 @@ commonUnavailable: Unavailable
 commonCalculating: Calculating...
 commonLogOut: Log Out
 commonLoggedOut: Logged out
+authPassword: Password
+authBrowser: Confirm in Browser
+authBrowserDesc: Return here when done
+authFailed: Authentication failed
 
 # Tray & notifications
 trayShowApp:
@@ -479,11 +483,6 @@ deviceSignOutTitle: Sign Out Devices?
 deviceSignOutConfirmOne: "{name} will be signed out."
 deviceSignOutConfirmMany:
   message: "{count, plural, one {# device will be signed out.} other {# devices will be signed out.}}"
-deviceSignOutPassword: Password
-deviceSignOutBrowser: Confirm in Browser
-deviceSignOutBrowserDesc: Return here when done
-deviceSignOutContinue: Continue
-deviceSignOutAuthFailed: Authentication failed
 deviceSigningOut: Signing out...
 deviceSignedOut:
   message: "{count, plural, one {Signed out # device} other {Signed out # devices}}"

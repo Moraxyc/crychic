@@ -37,6 +37,10 @@ commonUnavailable: 不可用
 commonCalculating: 计算中…
 commonLogOut: 退出登录
 commonLoggedOut: 已退出登录
+authPassword: 密码
+authBrowser: 在浏览器中确认
+authBrowserDesc: 完成后返回此处
+authFailed: 身份验证失败
 
 trayShowApp: 显示 Crychic
 trayQuit: 退出
@@ -406,11 +410,6 @@ deviceSignOutOthers: 登出其他所有设备
 deviceSignOutTitle: 登出设备？
 deviceSignOutConfirmOne: "将登出 {name}。"
 deviceSignOutConfirmMany: "{count, plural, other {将登出 # 台设备。}}"
-deviceSignOutPassword: 密码
-deviceSignOutBrowser: 在浏览器中确认
-deviceSignOutBrowserDesc: 完成后返回此处
-deviceSignOutContinue: 继续
-deviceSignOutAuthFailed: 身份验证失败
 deviceSigningOut: 正在登出…
 deviceSignedOut: "{count, plural, other {已登出 # 台设备}}"
 deviceRenameFailed: "无法重命名设备：{err}"

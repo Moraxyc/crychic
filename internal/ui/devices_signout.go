@@ -5,13 +5,11 @@ package ui
 
 import (
 	"context"
-	"errors"
 
 	"github.com/nsgo-dev/nsgo/base"
 	"github.com/nsgo-dev/nsgo/core"
 
 	"crychic/internal/locales"
-	"crychic/internal/matrix"
 )
 
 // deviceSignOutDialog confirms signing devices out through the client-server
@@ -20,13 +18,11 @@ func (a *App) deviceSignOutDialog(cx *core.Scope) core.Node {
 	d := a.ownDevices
 	busy := core.NewSignal(cx, false)
 	errText := core.NewSignal(cx, "")
-	password := core.NewSignal(cx, "")
-	uia := core.NewSignal[*matrix.UIARequiredError](cx, nil)
+	uia := newUIAPrompt(cx)
 
 	reset := func() {
 		errText.Set("")
-		password.Set("")
-		uia.Set(nil)
+		uia.reset()
 	}
 	closeDialog := func() {
 		if busy.Get() {
@@ -35,36 +31,15 @@ func (a *App) deviceSignOutDialog(cx *core.Scope) core.Node {
 		d.signOut.Set(nil)
 		reset()
 	}
-	usePassword := func() bool {
-		u := uia.Get()
-		return u != nil && u.PasswordFlow
-	}
-	useBrowser := func() bool {
-		u := uia.Get()
-		return u != nil && !u.PasswordFlow
-	}
-	openFallback := func() {
-		u := uia.GetUntracked()
-		if u == nil || a.matrix == nil {
-			return
-		}
-		cx.OpenURL(a.matrix.UIAFallbackURL(u.NextStage, u.Session), nil)
-	}
 
 	confirm := func() {
 		deviceIDs := d.signOutIDs()
 		if busy.Get() || len(deviceIDs) == 0 {
 			return
 		}
-		var auth *matrix.UIAuth
-		if u := uia.Get(); u != nil {
-			auth = &matrix.UIAuth{Session: u.Session}
-			if u.PasswordFlow {
-				if password.Get() == "" {
-					return
-				}
-				auth.Password = password.Get()
-			}
+		auth, ok := uia.auth()
+		if !ok {
+			return
 		}
 		busy.Set(true)
 		errText.Set("")
@@ -72,14 +47,8 @@ func (a *App) deviceSignOutDialog(cx *core.Scope) core.Node {
 			err := a.deleteOwnDevices(context.Background(), deviceIDs, auth)
 			cx.Post(func() {
 				busy.Set(false)
-				var need *matrix.UIARequiredError
 				switch {
-				case errors.As(err, &need):
-					uia.Set(need)
-					password.Set("")
-					if need.Rejected {
-						errText.Set(locales.DeviceSignOutAuthFailed(cx))
-					}
+				case uia.handle(cx, err, errText):
 				case err != nil:
 					errText.Set(formatMatrixError(locales.For(cx), err))
 				default:
@@ -124,23 +93,7 @@ func (a *App) deviceSignOutDialog(cx *core.Scope) core.Node {
 							return core.Style{FontSize: 13.5, Color: a.palette().Text}
 						},
 					},
-					core.Show{
-						When: usePassword,
-						Then: func(cx *core.Scope) core.Node {
-							return a.adwBoxedList(cx, a.adwEntryRowFunc(cx,
-								func() string { return locales.DeviceSignOutPassword(cx) }, nil,
-								password, true, confirm))
-						},
-					},
-					core.Show{
-						When: useBrowser,
-						Then: func(cx *core.Scope) core.Node {
-							return a.adwBoxedList(cx, a.adwActionRowFunc(cx,
-								func() string { return locales.DeviceSignOutBrowser(cx) },
-								func() string { return locales.DeviceSignOutBrowserDesc(cx) },
-								a.adwExternalLinkIcon(), openFallback))
-						},
-					},
+					a.uiaPromptView(cx, uia, confirm),
 					a.inlineError(errText),
 				},
 			},
@@ -151,8 +104,8 @@ func (a *App) deviceSignOutDialog(cx *core.Scope) core.Node {
 				switch {
 				case busy.Get():
 					return locales.DeviceSigningOut(cx)
-				case useBrowser():
-					return locales.DeviceSignOutContinue(cx)
+				case uia.usesBrowser():
+					return locales.CommonContinue(cx)
 				default:
 					return locales.DeviceSignOut(cx)
 				}
