@@ -39,7 +39,7 @@ func (a *App) loginView(cx *core.Scope) core.Node {
 	username := core.NewSignal(cx, "")
 	password := core.NewSignal(cx, "")
 	recoveryKey := core.NewSignal(cx, "")
-	recoveryMode := core.NewSignal(cx, false)
+	verifyBy := core.NewSignal(cx, verifyChoose)
 	verification := a.verificationMemo(cx)
 
 	checkingTarget := core.NewSignal(cx, "")
@@ -272,7 +272,7 @@ func (a *App) loginView(cx *core.Scope) core.Node {
 							core.Show{
 								When: func() bool {
 									if isVerifying() {
-										return recoveryMode.Get() && verification.Get().Phase == state.VerificationIdle
+										return verifyBy.Get() == verifyRecoveryKey && verification.Get().Phase == state.VerificationIdle
 									}
 									return loginInfo.Get() != nil
 								},
@@ -280,7 +280,7 @@ func (a *App) loginView(cx *core.Scope) core.Node {
 									return a.adwIconButtonFunc(cx, lucide.ArrowLeft, func() string { return locales.CommonBack(cx) }, nil, func() {
 										errMsg.Set("")
 										if isVerifying() {
-											recoveryMode.Set(false)
+											verifyBy.Set(verifyChoose)
 											return
 										}
 										stopLoginWait()
@@ -316,7 +316,7 @@ func (a *App) loginView(cx *core.Scope) core.Node {
 							core.Show{
 								When: isVerifying,
 								Then: func(cx *core.Scope) core.Node {
-									return a.verifyDeviceStep(cx, verification, recoveryMode, recoveryKey, busy, errMsg, doVerify)
+									return a.verifyDeviceStep(cx, verification, verifyBy, recoveryKey, busy, errMsg, doVerify)
 								},
 								Else: func(cx *core.Scope) core.Node {
 									return core.Show{

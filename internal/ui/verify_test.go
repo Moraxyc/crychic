@@ -4,16 +4,28 @@
 package ui
 
 import (
+	"context"
+	"regexp"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/nsgo-dev/nsgo/nsgotest"
+	"maunium.net/go/mautrix"
 
 	"crychic/internal/config"
+	"crychic/internal/matrix"
 	"crychic/internal/state"
 )
 
 func startUnverified(t *testing.T, size nsgotest.Option, edit func(s *state.Store)) *nsgotest.App {
+	t.Helper()
+	_, app := startUnverifiedApp(t, size, edit, nil)
+	return app
+}
+
+func startUnverifiedApp(t *testing.T, size nsgotest.Option, edit func(s *state.Store), setup func(a *App)) (*App, *nsgotest.App) {
 	t.Helper()
 	st := state.NewStore()
 	st.WithLock(func(s *state.Store) {
@@ -28,7 +40,10 @@ func startUnverified(t *testing.T, size nsgotest.Option, edit func(s *state.Stor
 		}
 	})
 	a := NewApp(config.Dirs{}, config.NewPrefsStore("", config.DefaultPreferences()), st)
-	return nsgotest.Start(t, a.Root, size)
+	if setup != nil {
+		setup(a)
+	}
+	return a, nsgotest.Start(t, a.Root, size)
 }
 
 func TestVerifyDeviceChooser(t *testing.T) {
@@ -54,9 +69,91 @@ func TestVerifyDeviceHidesRecoveryKeyWithoutSecretStorage(t *testing.T) {
 	}
 }
 
-func TestVerifyDeviceWithoutCrossSigning(t *testing.T) {
-	app := startUnverified(t, nsgotest.Size(900, 640), func(s *state.Store) { s.Account.HasCrossSigning = false })
-	app.Find("text:Encryption Not Set Up")
+// recoveryKeyPattern matches a recovery key shown as two lines of six groups
+// of four base58 characters.
+var recoveryKeyPattern = regexp.MustCompile(`^(([1-9A-HJ-NP-Za-km-z]{4} ){5}[1-9A-HJ-NP-Za-km-z]{4}\n)([1-9A-HJ-NP-Za-km-z]{4} ){5}[1-9A-HJ-NP-Za-km-z]{4}$`)
+
+func TestVerifyDeviceSetsUpEncryption(t *testing.T) {
+	var calls []*matrix.UIAuth
+	var resets []*matrix.EncryptionReset
+	_, app := startUnverifiedApp(t, nsgotest.Size(900, 640), func(s *state.Store) { s.Account.HasCrossSigning = false }, func(a *App) {
+		a.resetEncryptionFn = func(_ context.Context, r *matrix.EncryptionReset, auth *matrix.UIAuth) error {
+			calls = append(calls, auth)
+			resets = append(resets, r)
+			if auth == nil || auth.Password != "pw" {
+				return &matrix.UIARequiredError{Session: "S", PasswordFlow: true, Rejected: auth != nil}
+			}
+			return nil
+		}
+	})
+	app.Find("text:Set Up Encryption")
+	app.Find("text:Log Out")
+	app.Press("id:recovery-begin")
+	app.Settle()
+	requireTexts(t, app, "Save Your Recovery Key")
+	app.Find("id:recovery-key")
+	key := ""
+	for _, text := range app.Texts() {
+		if recoveryKeyPattern.MatchString(text) {
+			key = strings.ReplaceAll(text, "\n", " ")
+		}
+	}
+	if key == "" {
+		t.Fatalf("no recovery key in %v", app.Texts())
+	}
+
+	app.Press("id:recovery-continue")
+	waitUntil(t, app, "password asked", func() bool { return slices.Contains(app.Texts(), "Password") })
+	requireTexts(t, app, "Confirm It's You")
+	app.Type("role:textbox", "pw")
+	app.Press("id:recovery-continue")
+	waitUntil(t, app, "reset applied", func() bool { return len(calls) == 2 })
+	if calls[0] != nil || calls[1].Session != "S" || calls[1].Password != "pw" {
+		t.Fatalf("auth = %+v", calls)
+	}
+	if resets[0] != resets[1] || resets[1].Key.String() != key {
+		t.Fatal("retry must apply the reset whose key the user saved")
+	}
+}
+
+func TestVerifyDeviceResetAsksInBrowser(t *testing.T) {
+	_, app := startUnverifiedApp(t, nsgotest.Size(900, 640), nil, func(a *App) {
+		a.resetEncryptionFn = func(context.Context, *matrix.EncryptionReset, *matrix.UIAuth) error {
+			return &matrix.UIARequiredError{Session: "S", NextStage: mautrix.AuthTypeOAuth, ApprovalURL: "https://auth.example.org/account"}
+		}
+	})
+	app.Press("text:Reset Encryption")
+	app.Settle()
+	requireTexts(t, app, "Reset Encryption?")
+	app.Press("id:recovery-begin")
+	app.Settle()
+	app.Press("id:recovery-continue")
+	waitUntil(t, app, "browser asked", func() bool { return slices.Contains(app.Texts(), "Confirm in Browser") })
+}
+
+func TestVerifyDeviceResetCancel(t *testing.T) {
+	app := startUnverified(t, nsgotest.Size(900, 640), nil)
+	app.Press("text:Reset Encryption")
+	app.Settle()
+	requireTexts(t, app, "Reset Encryption?")
+	app.Press("text:Cancel")
+	app.Settle()
+	app.Find("text:Use Another Device")
+}
+
+func TestVerifyDeviceResetShowsErrors(t *testing.T) {
+	_, app := startUnverifiedApp(t, nsgotest.Size(900, 640), nil, func(a *App) {
+		a.resetEncryptionFn = func(context.Context, *matrix.EncryptionReset, *matrix.UIAuth) error {
+			return matrix.ErrClientUnavailable
+		}
+	})
+	app.Press("text:Reset Encryption")
+	app.Settle()
+	app.Press("id:recovery-begin")
+	app.Settle()
+	app.Press("id:recovery-continue")
+	waitUntil(t, app, "failure shown", func() bool { return slices.Contains(app.Texts(), "Try Again") })
+	requireTexts(t, app, "Client unavailable")
 }
 
 func TestVerifyDeviceCompareEmojiFitsNarrowWindow(t *testing.T) {

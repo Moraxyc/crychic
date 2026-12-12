@@ -854,6 +854,8 @@ func formatMatrixError(msgs locales.Messages, err error) string {
 		return msgs.ErrVerifyNothingConfirm()
 	case errors.Is(err, matrix.ErrVerifyEmojiUnavailable):
 		return msgs.ErrVerifyEmojiUnavailable()
+	case errors.Is(err, matrix.ErrRecoverySecretsMissing):
+		return msgs.ErrRecoverySecretsMissing()
 	case errors.Is(err, matrix.ErrNotifyRulesNotLoaded):
 		return msgs.ErrNotifyRulesNotLoaded()
 	case errors.Is(err, matrix.ErrMediaTooLarge):

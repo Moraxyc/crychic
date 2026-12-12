@@ -248,11 +248,20 @@ func (a *App) sasView(cx *core.Scope, verification *core.Memo[state.Verification
 	}
 }
 
+// verifyMode is the way the user chose to verify an unverified device.
+type verifyMode int
+
+const (
+	verifyChoose verifyMode = iota
+	verifyRecoveryKey
+	verifyReset
+)
+
 // verifyDeviceStep is the login step for a signed-in but unverified device.
 func (a *App) verifyDeviceStep(
 	cx *core.Scope,
 	verification *core.Memo[state.Verification],
-	recoveryMode *core.Signal[bool],
+	mode *core.Signal[verifyMode],
 	recoveryKey *core.Signal[string],
 	busy *core.Signal[bool],
 	errMsg *core.Signal[string],
@@ -323,15 +332,40 @@ func (a *App) verifyDeviceStep(
 				case !e.checked:
 					return a.verificationSpinner()
 				case !e.crossSigning:
-					return a.verificationStep(cx, func() string { return locales.VerifyEncNotSetUpTitle(cx) }, 24,
-						func() string { return locales.VerifyEncNotSetUpDesc(cx) },
-						nil,
-						a.adwCompactButton(cx, func() string { return locales.CommonLogOut(cx) }, adwButtonFlat, logOut),
-					)
+					return a.recoverySetupPanel(cx, recoverySetupSpec{
+						Intro: recoveryIntro{
+							Title:       func() string { return locales.RecoverySetUpTitle(cx) },
+							Description: func() string { return locales.RecoverySetUpDesc(cx) },
+							Action:      func() string { return locales.RecoverySetUpAction(cx) },
+						},
+						NewPlan:     a.resetEncryptionPlan,
+						HeadingSize: 24,
+						ErrMsg:      errMsg,
+						CancelLabel: func() string { return locales.CommonLogOut(cx) },
+						OnCancel:    logOut,
+					})
 				}
-				return core.Show{
-					When: recoveryMode.Get,
-					Then: func(cx *core.Scope) core.Node {
+				return core.Dynamic(func(cx *core.Scope) core.Node {
+					switch mode.Get() {
+					case verifyReset:
+						back := func() {
+							errMsg.Set("")
+							mode.Set(verifyChoose)
+						}
+						return a.recoverySetupPanel(cx, recoverySetupSpec{
+							Intro: recoveryIntro{
+								Title:       func() string { return locales.RecoveryResetTitle(cx) },
+								Description: func() string { return locales.RecoveryResetDesc(cx) },
+								Action:      func() string { return locales.RecoveryResetAction(cx) },
+								Destructive: true,
+							},
+							NewPlan:     a.resetEncryptionPlan,
+							HeadingSize: 24,
+							ErrMsg:      errMsg,
+							CancelLabel: func() string { return locales.CommonCancel(cx) },
+							OnCancel:    back,
+						})
+					case verifyRecoveryKey:
 						return a.verificationStep(cx, func() string { return locales.VerifyEnterRecoveryTitle(cx) }, 24,
 							func() string { return locales.VerifyEnterRecoveryDesc(cx) },
 							a.adwBoxedList(cx,
@@ -344,28 +378,32 @@ func (a *App) verifyDeviceStep(
 								return locales.VerifyAction(cx)
 							}, adwButtonSuggested, submitRecoveryKey),
 						)
-					},
-					Else: func(cx *core.Scope) core.Node {
-						rows := []core.Node{
-							a.adwActionRowFunc(cx, func() string { return locales.VerifyUseAnotherDevice(cx) },
-								func() string { return locales.VerifyUseAnotherDeviceDesc(cx) },
-								chevron(busy.Get), startSelfVerification),
-						}
-						if e.recoveryKey {
-							rows = append(rows, a.adwActionRowFunc(cx, func() string { return locales.VerifyUseRecoveryKey(cx) },
-								func() string { return locales.VerifyUseRecoveryKeyDesc(cx) },
-								chevron(func() bool { return false }), func() {
-									errMsg.Set("")
-									recoveryMode.Set(true)
-								}))
-						}
-						return a.verificationStep(cx, func() string { return locales.VerifyThisDeviceTitle(cx) }, 24,
-							func() string { return locales.VerifyThisDeviceDesc(cx) },
-							a.adwBoxedList(cx, rows...),
-							a.adwCompactButton(cx, func() string { return locales.CommonLogOut(cx) }, adwButtonFlat, logOut),
-						)
-					},
-				}
+					}
+					rows := []core.Node{
+						a.adwActionRowFunc(cx, func() string { return locales.VerifyUseAnotherDevice(cx) },
+							func() string { return locales.VerifyUseAnotherDeviceDesc(cx) },
+							chevron(busy.Get), startSelfVerification),
+					}
+					if e.recoveryKey {
+						rows = append(rows, a.adwActionRowFunc(cx, func() string { return locales.VerifyUseRecoveryKey(cx) },
+							func() string { return locales.VerifyUseRecoveryKeyDesc(cx) },
+							chevron(func() bool { return false }), func() {
+								errMsg.Set("")
+								mode.Set(verifyRecoveryKey)
+							}))
+					}
+					rows = append(rows, a.adwActionRowFunc(cx, func() string { return locales.VerifyResetEncryption(cx) },
+						func() string { return locales.VerifyResetEncryptionDesc(cx) },
+						chevron(func() bool { return false }), func() {
+							errMsg.Set("")
+							mode.Set(verifyReset)
+						}))
+					return a.verificationStep(cx, func() string { return locales.VerifyThisDeviceTitle(cx) }, 24,
+						func() string { return locales.VerifyThisDeviceDesc(cx) },
+						a.adwBoxedList(cx, rows...),
+						a.adwCompactButton(cx, func() string { return locales.CommonLogOut(cx) }, adwButtonFlat, logOut),
+					)
+				})
 			})
 		},
 	}

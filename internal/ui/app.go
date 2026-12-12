@@ -138,6 +138,8 @@ type App struct {
 	startDeviceVerificationFn func(ctx context.Context) error
 	accountManagementFn       func(ctx context.Context) (*matrix.AccountManagement, error)
 	deleteOwnDevicesFn        func(ctx context.Context, deviceIDs []id.DeviceID, auth *matrix.UIAuth) error
+	// resetEncryptionFn replaces matrix.Service.ResetEncryption in tests.
+	resetEncryptionFn func(ctx context.Context, r *matrix.EncryptionReset, auth *matrix.UIAuth) error
 
 	// Optional hook used in tests to supply MSC2545 custom emoji packs without a live DB.
 	customEmojiPacksFn func(id.RoomID) []state.CustomEmojiPack

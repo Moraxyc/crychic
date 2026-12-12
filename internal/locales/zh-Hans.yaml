@@ -253,8 +253,26 @@ verifyGettingKeysTitle: 正在获取密钥
 verifyGettingKeysAnyDesc: 正在从你的其他设备复制加密密钥。
 verifyGettingKeysDeviceDesc: "正在从 {device} 复制加密密钥。"
 verifyCancelledTitle: 验证已取消
-verifyEncNotSetUpTitle: 尚未设置加密
-verifyEncNotSetUpDesc: 请先在其他 Matrix 应用中设置加密，然后在此重新登录。
+recoverySetUpTitle: 设置加密
+recoverySetUpDesc: 创建恢复密钥，以便在其他设备上读取加密消息。
+recoverySetUpAction: 创建恢复密钥
+recoveryResetTitle: 要重置加密吗？
+recoveryResetDesc: 你的其他设备和联系人需要重新验证你。未在别处保存过的旧消息可能无法再读取。
+recoveryResetAction: 重置加密
+recoveryKeyTitle: 保存恢复密钥
+recoveryKeyDesc: 请把它存放在安全的地方，例如密码管理器。在新设备上读取消息时需要它。
+recoveryKeyCopy: 复制
+recoveryKeySave: 保存为文件…
+recoveryKeyCopied: 已复制恢复密钥
+recoveryConfirmTitle: 确认是你本人
+recoveryConfirmDesc: 你的主服务器需要你确认此更改。
+recoveryApplyingTitle: 正在设置恢复
+recoveryApplyingDesc: 请稍候。
+recoveryFailedTitle: 恢复未设置
+recoveryFailedDesc: 请重试以完成设置，恢复密钥保持不变。
+recoveryTryAgain: 重试
+verifyResetEncryption: 重置加密
+verifyResetEncryptionDesc: 没有其他设备或恢复密钥时使用
 verifyEnterRecoveryTitle: 输入恢复密钥
 verifyEnterRecoveryDesc: 输入恢复密钥或密码短语以解密历史消息。
 verifyRecoveryKeyLabel: 恢复密钥
@@ -731,6 +749,7 @@ errVerifyNoRequest: 没有可接受的验证请求
 errVerifyNothingConfirm: 没有可确认的内容
 errNotifyRulesNotLoaded: 通知设置尚未加载
 errVerifyEmojiUnavailable: 当前无法使用表情符号核对
+errRecoverySecretsMissing: 此设备没有你的全部加密密钥。请重置加密以创建新的恢复密钥。
 errReportUnsupported: 你的主服务器不支持此类举报
 errInviteBlocked: 该用户已屏蔽房间邀请
 errInvalidTimeZone: 无效的时区

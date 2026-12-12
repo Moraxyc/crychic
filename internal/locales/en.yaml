@@ -318,8 +318,26 @@ verifyGettingKeysTitle: Getting Keys
 verifyGettingKeysAnyDesc: Copying encryption keys from your other devices.
 verifyGettingKeysDeviceDesc: "Copying encryption keys from {device}."
 verifyCancelledTitle: Verification Cancelled
-verifyEncNotSetUpTitle: Encryption Not Set Up
-verifyEncNotSetUpDesc: Set up encryption in another Matrix app, then sign in here again.
+recoverySetUpTitle: Set Up Encryption
+recoverySetUpDesc: Create a recovery key so you can read your encrypted messages on your other devices.
+recoverySetUpAction: Create Recovery Key
+recoveryResetTitle: Reset Encryption?
+recoveryResetDesc: Your other devices and contacts will need to verify you again. Older messages you have not saved elsewhere may become unreadable.
+recoveryResetAction: Reset Encryption
+recoveryKeyTitle: Save Your Recovery Key
+recoveryKeyDesc: Keep it somewhere safe, such as a password manager. You need it to read your messages on a new device.
+recoveryKeyCopy: Copy
+recoveryKeySave: Save to File…
+recoveryKeyCopied: Copied recovery key
+recoveryConfirmTitle: Confirm It's You
+recoveryConfirmDesc: Your homeserver needs you to confirm this change.
+recoveryApplyingTitle: Setting Up Recovery
+recoveryApplyingDesc: This takes a moment.
+recoveryFailedTitle: Recovery Not Set Up
+recoveryFailedDesc: Try again to finish. Your recovery key stays the same.
+recoveryTryAgain: Try Again
+verifyResetEncryption: Reset Encryption
+verifyResetEncryptionDesc: Use this if you have no other device or recovery key
 verifyEnterRecoveryTitle: Enter Recovery Key
 verifyEnterRecoveryDesc: Enter your recovery key or passphrase to decrypt message history.
 verifyRecoveryKeyLabel: Recovery Key
@@ -810,6 +828,7 @@ errVerifyInProgress: A verification is already in progress
 errVerifyNoRequest: No verification request to accept
 errVerifyNothingConfirm: Nothing to confirm
 errVerifyEmojiUnavailable: Emoji comparison is not available
+errRecoverySecretsMissing: This device does not have all of your encryption keys. Reset encryption to create a new recovery key.
 errReportUnsupported: Your homeserver does not support this kind of report
 errInviteBlocked: This user has blocked room invites
 errNotifyRulesNotLoaded: Notification settings have not loaded yet
