@@ -44,6 +44,12 @@ var (
 	ErrCannotForward = errors.New("this message cannot be forwarded")
 	// ErrForwardTooLarge means a forward would exceed the event size limit.
 	ErrForwardTooLarge = errors.New("the forwarded message is too large to send")
+	// ErrStickyUnsupported means the homeserver does not advertise MSC4354
+	// sticky events.
+	ErrStickyUnsupported = errors.New("this homeserver does not support sticky events")
+	// ErrInvalidStickyDuration means a sticky event was asked to stay sticky
+	// for no time at all.
+	ErrInvalidStickyDuration = errors.New("a sticky event must stay sticky for a positive duration")
 )
 
 // isEndpointUnsupported reports whether err means the homeserver does not
