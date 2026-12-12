@@ -453,6 +453,10 @@ detailsRoomState: 房间状态
 detailsServerJoined: "{count, plural, other {# 名成员已加入}}"
 detailsServerAlias: 托管别名
 detailsStateEvents: "{count, plural, other {# 个事件}}"
+detailsStickyEvents: 粘性事件
+detailsStickyNone: 没有粘性事件
+detailsStickyExpires: "{count, plural, other {# 分钟后过期}}"
+detailsStickyReplaced: 已被取代
 settingsServerContacts: 联系方式
 settingsServerRoleAdmin: 管理员
 settingsServerRoleSecurity: 安全联系人

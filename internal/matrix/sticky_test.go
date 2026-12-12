@@ -367,3 +367,28 @@ func TestStickyDecryptionFillsInStickyKey(t *testing.T) {
 		t.Fatalf("sticky events = %+v, want the decrypted key", got)
 	}
 }
+
+func TestRoomSourceListsStickyEvents(t *testing.T) {
+	svc := newHicliTestService(t, http.NotFoundHandler())
+	ctx := context.Background()
+	if err := svc.client.DB.Room.CreateRow(ctx, stickyRoom); err != nil {
+		t.Fatal(err)
+	}
+	// With the member list already loaded, the room source reads only the
+	// database and asks the homeserver for nothing.
+	if err := svc.client.DB.Room.Update(ctx, &database.Room{ID: stickyRoom, HasMemberList: true}); err != nil {
+		t.Fatal(err)
+	}
+	evt := stickyDBEvent(0, "$sticky", time.Now().Add(-time.Minute), 10*time.Minute, `{"msc4354_sticky_duration_ttl_ms":600000}`)
+	evt.RowID = 0
+	if _, err := svc.client.DB.Event.Insert(ctx, evt); err != nil {
+		t.Fatal(err)
+	}
+	src, err := svc.GetRoomSource(ctx, stickyRoom)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(stickyIDs(src.Sticky), []id.EventID{"$sticky"}) {
+		t.Fatalf("room source sticky events = %v, want [$sticky]", stickyIDs(src.Sticky))
+	}
+}

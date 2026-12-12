@@ -5,7 +5,9 @@ package ui
 
 import (
 	"context"
+	"math"
 	"strings"
+	"time"
 
 	"github.com/nsgo-dev/nsgo/base"
 	"github.com/nsgo-dev/nsgo/core"
@@ -23,6 +25,7 @@ type roomSourceKind uint8
 const (
 	roomSourceServers roomSourceKind = iota + 1
 	roomSourceState
+	roomSourceSticky
 )
 
 // roomSourceTarget is the room and the list of it that developer mode shows.
@@ -70,6 +73,7 @@ func (a *App) roomSourceRows(cx *core.Scope, roomID id.RoomID) core.Node {
 	return a.adwPreferencesGroupFunc(cx, nil, nil,
 		row(locales.DetailsServers, roomSourceServers),
 		row(locales.DetailsRoomState, roomSourceState),
+		row(locales.DetailsStickyEvents, roomSourceSticky),
 	)
 }
 
@@ -97,6 +101,9 @@ func (a *App) roomSourceItems(cx *core.Scope, target *roomSourceTarget, src *mat
 		}
 		return items
 	}
+	if target.Kind == roomSourceSticky {
+		return a.stickySourceItems(cx, target.RoomID, src.Sticky)
+	}
 	// Memberships are counted rather than listed, in their sorted place.
 	membersPending := src.Members > 0
 	members := roomSourceItem{Key: event.StateMember.Type, Title: event.StateMember.Type, Subtitle: locales.DetailsStateEvents(cx, src.Members)}
@@ -117,6 +124,42 @@ func (a *App) roomSourceItems(cx *core.Scope, target *roomSourceTarget, src *mat
 		items = append(items, members)
 	}
 	return items
+}
+
+// stickySourceItems lists sticky events oldest first. Each row tells who sent
+// it, its sticky key, how long it stays sticky, and whether a newer event
+// with the same sender, type and key has taken its place.
+func (a *App) stickySourceItems(cx *core.Scope, roomID id.RoomID, evts []matrix.StickyEvent) []roomSourceItem {
+	current := matrix.CurrentStickyValues(evts)
+	now := a.now()
+	items := make([]roomSourceItem, 0, len(evts))
+	for _, evt := range evts {
+		facts := []string{string(evt.Sender)}
+		if evt.StickyKey != "" {
+			facts = append(facts, evt.StickyKey)
+		}
+		facts = append(facts, locales.DetailsStickyExpires(cx, stickyMinutesLeft(evt.ExpiresAt, now)))
+		if evt.StickyKey != "" {
+			key := matrix.StickyMapKey{Sender: evt.Sender, Type: evt.Type, StickyKey: evt.StickyKey}
+			if winner, ok := current[key]; ok && winner.EventID != evt.EventID {
+				facts = append(facts, locales.DetailsStickyReplaced(cx))
+			}
+		}
+		eventID := evt.EventID
+		items = append(items, roomSourceItem{
+			Key:      string(eventID),
+			Title:    evt.Type,
+			Subtitle: strings.Join(facts, " · "),
+			Open:     func() { a.openStateSource(roomID, eventID) },
+		})
+	}
+	return items
+}
+
+// stickyMinutesLeft rounds the time left up to whole minutes, so an event
+// that is still sticky never reads as zero.
+func stickyMinutesLeft(expiresAt, now time.Time) int {
+	return max(1, int(math.Ceil(expiresAt.Sub(now).Minutes())))
 }
 
 func (a *App) openStateSource(roomID id.RoomID, eventID id.EventID) {
@@ -172,8 +215,11 @@ func (a *App) roomSourceDialog(cx *core.Scope) core.Node {
 			}
 		},
 		TitleFunc: func() string {
-			if t := a.roomSourceTarget.Get(); t != nil && t.Kind == roomSourceState {
+			switch t := a.roomSourceTarget.Get(); {
+			case t != nil && t.Kind == roomSourceState:
 				return locales.DetailsRoomState(cx)
+			case t != nil && t.Kind == roomSourceSticky:
+				return locales.DetailsStickyEvents(cx)
 			}
 			return locales.DetailsServers(cx)
 		},
@@ -181,7 +227,7 @@ func (a *App) roomSourceDialog(cx *core.Scope) core.Node {
 		Height: 560,
 		Body: []core.Node{
 			core.Show{
-				When: func() bool { return data.Get() != nil },
+				When: func() bool { return data.Get() != nil && len(items.Get()) > 0 },
 				Then: func(cx *core.Scope) core.Node {
 					return core.List{
 						TestID:        "room-source-list",
@@ -218,7 +264,20 @@ func (a *App) roomSourceDialog(cx *core.Scope) core.Node {
 									}
 								},
 								Else: func(cx *core.Scope) core.Node {
-									return nsui.Spinner{Size: 22, LineWidth: 2.5, Tint: func() core.Color { return a.palette().Blue }}
+									return core.Show{
+										When: func() bool { return data.Get() != nil },
+										Then: func(cx *core.Scope) core.Node {
+											return core.Text{
+												ContentFunc: func() string { return roomSourceEmptyText(cx, a.roomSourceTarget.Get()) },
+												StyleFunc: func() core.Style {
+													return core.Style{FontSize: 13, Color: a.palette().Subtext0}
+												},
+											}
+										},
+										Else: func(cx *core.Scope) core.Node {
+											return nsui.Spinner{Size: 22, LineWidth: 2.5, Tint: func() core.Color { return a.palette().Blue }}
+										},
+									}
 								},
 							},
 						},
@@ -227,6 +286,15 @@ func (a *App) roomSourceDialog(cx *core.Scope) core.Node {
 			},
 		},
 	})
+}
+
+// roomSourceEmptyText is what an empty list says. Only the sticky list is
+// ever empty: a room always has state and at least the account's server.
+func roomSourceEmptyText(cx *core.Scope, target *roomSourceTarget) string {
+	if target != nil && target.Kind == roomSourceSticky {
+		return locales.DetailsStickyNone(cx)
+	}
+	return ""
 }
 
 func (a *App) roomSourceRow(cx *core.Scope, item func() roomSourceItem) core.Node {

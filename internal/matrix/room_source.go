@@ -25,6 +25,9 @@ type RoomSource struct {
 	State []RoomStateEntry
 	// Members counts the room's m.room.member events.
 	Members int
+	// Sticky lists the room's MSC4354 sticky events that have not expired,
+	// oldest first.
+	Sticky []StickyEvent
 }
 
 type RoomServer struct {
@@ -40,8 +43,9 @@ type RoomStateEntry struct {
 	EventID  id.EventID
 }
 
-// GetRoomSource reads the room's current state. It loads the full member
-// list first when this device has not, so no server is left out.
+// GetRoomSource reads the room's current state and sticky events. It loads
+// the full member list first when this device has not, so no server is left
+// out.
 func (s *Service) GetRoomSource(ctx context.Context, roomID id.RoomID) (*RoomSource, error) {
 	if s.client == nil || s.client.DB == nil {
 		return nil, ErrClientUnavailable
@@ -54,7 +58,11 @@ func (s *Service) GetRoomSource(ctx context.Context, roomID id.RoomID) (*RoomSou
 	if err != nil {
 		return nil, err
 	}
-	return roomSourceFrom(evts), nil
+	src := roomSourceFrom(evts)
+	if src.Sticky, err = s.StickyEvents(ctx, roomID); err != nil {
+		return nil, err
+	}
+	return src, nil
 }
 
 func roomSourceFrom(evts []*database.Event) *RoomSource {

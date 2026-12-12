@@ -533,6 +533,14 @@ detailsServerAlias: Hosts an alias
 detailsStateEvents:
   message: "{count, plural, one {# event} other {# events}}"
   description: Number of membership state events in the room.
+detailsStickyEvents: Sticky Events
+detailsStickyNone: No Sticky Events
+detailsStickyExpires:
+  message: "{count, plural, one {Expires in # minute} other {Expires in # minutes}}"
+  description: Time left before a sticky event stops being sticky, rounded up to whole minutes.
+detailsStickyReplaced:
+  message: Replaced
+  description: A newer sticky event from the same sender has the same type and sticky key.
 settingsServerContacts: Contacts
 settingsServerRoleAdmin: Administrator
 settingsServerRoleSecurity: Security Contact
