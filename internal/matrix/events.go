@@ -58,6 +58,7 @@ func (s *Service) handleEvent(raw any) {
 		s.notify()
 
 	case *jsoncmd.SyncComplete:
+		s.applyStickySync(evt)
 		addedInvites, removedInvites := s.applySyncComplete(evt)
 		s.notify()
 		s.dispatchNotifications(evt, addedInvites, removedInvites)
@@ -71,6 +72,7 @@ func (s *Service) handleEvent(raw any) {
 		roots := make(map[id.EventID]struct{})
 		for _, dbEvt := range evt.Events {
 			s.ingestDecryptedEvent(evt.RoomID, dbEvt)
+			s.sticky.decrypted(dbEvt)
 			if root := threadRootOf(dbEvt); root != "" {
 				roots[root] = struct{}{}
 			}

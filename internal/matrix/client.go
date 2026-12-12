@@ -82,6 +82,9 @@ type Service struct {
 	typingRoom  id.RoomID
 	typingUntil time.Time
 
+	// sticky holds the rooms' MSC4354 sticky events.
+	sticky stickyTracker
+
 	mu                sync.Mutex
 	initialLoaded     bool
 	preferredSpace    id.RoomID
