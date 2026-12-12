@@ -289,3 +289,81 @@ func TestStickyEventsReadBackEarlierEventsFromDatabase(t *testing.T) {
 		t.Fatalf("expires at %v, want %v", got[0].ExpiresAt, want)
 	}
 }
+
+func TestStickyKeyOf(t *testing.T) {
+	cases := []struct {
+		name string
+		evt  database.Event
+		want string
+	}{
+		{name: "stable", evt: database.Event{Type: "m.rtc.member", Content: json.RawMessage(`{"sticky_key":"LAPTOP"}`)}, want: "LAPTOP"},
+		{name: "unstable", evt: database.Event{Type: "m.rtc.member", Content: json.RawMessage(`{"msc4354_sticky_key":"PHONE"}`)}, want: "PHONE"},
+		{name: "decrypted", evt: database.Event{Type: event.EventEncrypted.Type, DecryptedType: "m.rtc.member", Decrypted: json.RawMessage(`{"sticky_key":"TABLET"}`)}, want: "TABLET"},
+		{name: "still encrypted", evt: database.Event{Type: event.EventEncrypted.Type, Content: json.RawMessage(`{"sticky_key":"FAKE"}`)}},
+		{name: "not a string", evt: database.Event{Type: "m.rtc.member", Content: json.RawMessage(`{"sticky_key":42}`)}},
+		{name: "none", evt: database.Event{Type: "m.rtc.member", Content: json.RawMessage(`{}`)}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := stickyKeyOf(&tc.evt); got != tc.want {
+				t.Fatalf("stickyKeyOf = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestCurrentStickyValues(t *testing.T) {
+	at := func(evtID id.EventID, sender id.UserID, key string, sent time.Duration, duration time.Duration) StickyEvent {
+		return StickyEvent{
+			RoomID: stickyRoom, EventID: evtID, Sender: sender, Type: "m.rtc.member", StickyKey: key,
+			Timestamp: stickyNow.Add(sent), Duration: duration,
+		}
+	}
+	const alice, bob = id.UserID("@alice:example.org"), id.UserID("@bob:example.org")
+	evts := []StickyEvent{
+		// A later event with a shorter duration is meant to expire first,
+		// so the earlier one keeps the value.
+		at("$long", alice, "LAPTOP", 0, 30*time.Minute),
+		at("$short", alice, "LAPTOP", time.Minute, 10*time.Minute),
+		// Equal intended expiry: the highest event ID wins, whatever the order.
+		at("$z-tie", alice, "PHONE", 0, 10*time.Minute),
+		at("$a-tie", alice, "PHONE", 0, 10*time.Minute),
+		at("$bob", bob, "LAPTOP", 0, 10*time.Minute),
+		at("$unkeyed", alice, "", 0, 10*time.Minute),
+	}
+	want := map[StickyMapKey]id.EventID{
+		{Sender: alice, Type: "m.rtc.member", StickyKey: "LAPTOP"}: "$long",
+		{Sender: alice, Type: "m.rtc.member", StickyKey: "PHONE"}:  "$z-tie",
+		{Sender: bob, Type: "m.rtc.member", StickyKey: "LAPTOP"}:   "$bob",
+	}
+	reversed := slices.Clone(evts)
+	slices.Reverse(reversed)
+	for _, order := range [][]StickyEvent{evts, reversed} {
+		got := CurrentStickyValues(order)
+		if len(got) != len(want) {
+			t.Fatalf("current values = %v, want %v", got, want)
+		}
+		for key, evtID := range want {
+			if got[key].EventID != evtID {
+				t.Fatalf("current value of %+v = %s, want %s", key, got[key].EventID, evtID)
+			}
+		}
+	}
+}
+
+func TestStickyDecryptionFillsInStickyKey(t *testing.T) {
+	now := stickyNow
+	s := newStickyTestService(&now)
+	enc := stickyDBEvent(1, "$enc", now, 5*time.Minute, `{"msc4354_sticky_duration_ttl_ms":300000}`)
+	enc.Type = event.EventEncrypted.Type
+	s.applyStickySync(&jsoncmd.SyncComplete{Rooms: map[id.RoomID]*jsoncmd.SyncRoom{stickyRoom: {
+		Events: []*database.Event{enc}, Sticky: []database.EventRowID{1},
+	}}})
+	dec := *enc
+	dec.DecryptedType, dec.Decrypted = "m.rtc.member", json.RawMessage(`{"sticky_key":"LAPTOP"}`)
+	s.sticky.decrypted(&dec)
+	got, _ := s.StickyEvents(context.Background(), stickyRoom)
+	if len(got) != 1 || got[0].StickyKey != "LAPTOP" || got[0].Type != "m.rtc.member" {
+		t.Fatalf("sticky events = %+v, want the decrypted key", got)
+	}
+}

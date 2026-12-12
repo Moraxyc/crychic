@@ -29,6 +29,10 @@ type StickyEvent struct {
 	// Type is the decrypted type once an encrypted event is decrypted.
 	Type      string
 	Encrypted bool
+	// StickyKey is content.sticky_key, which places the event in an
+	// ephemeral map (see CurrentStickyValues). It is empty for events
+	// outside one and for encrypted events not yet decrypted.
+	StickyKey string
 	// Timestamp is the event's origin_server_ts.
 	Timestamp time.Time
 	// Duration is the sticky duration the sender asked for, capped at
@@ -85,10 +89,65 @@ func stickyEventFrom(evt *database.Event, until time.Time) StickyEvent {
 		Sender:    evt.Sender,
 		Type:      cmp.Or(evt.DecryptedType, evt.Type),
 		Encrypted: evt.Type == event.EventEncrypted.Type,
+		StickyKey: stickyKeyOf(evt),
 		Timestamp: evt.Timestamp.Time,
 		Duration:  min(evt.StickyDuration.Duration, event.MaxStickyDuration),
 		ExpiresAt: until,
 	}
+}
+
+// stickyKeyOf reads the sticky key from the event's decrypted content, or
+// its plain content when it was not encrypted, under the stable name or the
+// MSC4354 unstable msc4354_sticky_key.
+func stickyKeyOf(evt *database.Event) string {
+	raw := evt.Content
+	if len(evt.Decrypted) > 0 {
+		raw = evt.Decrypted
+	} else if evt.Type == event.EventEncrypted.Type {
+		return ""
+	}
+	for _, path := range []string{"sticky_key", "msc4354_sticky_key"} {
+		if key := gjson.GetBytes(raw, path); key.Type == gjson.String && key.Str != "" {
+			return key.Str
+		}
+	}
+	return ""
+}
+
+// StickyMapKey is a key of the per-room ephemeral map that MSC4354 builds
+// from sticky events, such as a MatrixRTC member's device.
+type StickyMapKey struct {
+	Sender    id.UserID
+	Type      string
+	StickyKey string
+}
+
+// CurrentStickyValues returns, for each ephemeral map key among evts, the
+// event that holds its current value. Following MSC4354, that is the one
+// its homeserver meant to expire last, origin_server_ts plus sticky
+// duration, then the highest event ID; arrival order plays no part, so
+// every client settles on the same event. Events without a sticky key are
+// not in a map and are left out. The duration is the one capped at an hour,
+// as the local database keeps no other.
+func CurrentStickyValues(evts []StickyEvent) map[StickyMapKey]StickyEvent {
+	current := make(map[StickyMapKey]StickyEvent)
+	for _, e := range evts {
+		if e.StickyKey == "" {
+			continue
+		}
+		key := StickyMapKey{Sender: e.Sender, Type: e.Type, StickyKey: e.StickyKey}
+		if prev, ok := current[key]; !ok || stickyValueNewer(e, prev) {
+			current[key] = e
+		}
+	}
+	return current
+}
+
+func stickyValueNewer(a, b StickyEvent) bool {
+	if c := a.Timestamp.Add(a.Duration).Compare(b.Timestamp.Add(b.Duration)); c != 0 {
+		return c > 0
+	}
+	return a.EventID > b.EventID
 }
 
 // stickyTracker holds each room's sticky events. It has its own lock and
@@ -146,7 +205,7 @@ func (t *stickyTracker) removeLocked(roomID id.RoomID, eventID id.EventID) {
 	delete(t.rooms[roomID], eventID)
 }
 
-// decrypted updates the type of a tracked encrypted event.
+// decrypted fills in the type and sticky key of a tracked encrypted event.
 func (t *stickyTracker) decrypted(evt *database.Event) {
 	if evt == nil || evt.DecryptedType == "" {
 		return
@@ -155,6 +214,7 @@ func (t *stickyTracker) decrypted(evt *database.Event) {
 	defer t.mu.Unlock()
 	if e, ok := t.rooms[evt.RoomID][evt.ID]; ok {
 		e.Type = evt.DecryptedType
+		e.StickyKey = stickyKeyOf(evt)
 		t.rooms[evt.RoomID][evt.ID] = e
 	}
 }
