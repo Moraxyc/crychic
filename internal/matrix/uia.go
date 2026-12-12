@@ -46,6 +46,13 @@ type uiaPasswordAuth struct {
 	Password   string                 `json:"password"`
 }
 
+// uiaSessionAuth answers after the user completed a stage in the browser.
+// The spec lets the type be left out then, and servers such as Synapse
+// reject the empty type mautrix.BaseAuthData would send.
+type uiaSessionAuth struct {
+	Session string `json:"session"`
+}
+
 // authData is the auth object of a request answering auth for userID, or
 // nil to start authentication.
 func (auth *UIAuth) authData(userID id.UserID) any {
@@ -59,7 +66,7 @@ func (auth *UIAuth) authData(userID id.UserID) any {
 			Password:     auth.Password,
 		}
 	default:
-		return &mautrix.BaseAuthData{Session: auth.Session}
+		return &uiaSessionAuth{Session: auth.Session}
 	}
 }
 

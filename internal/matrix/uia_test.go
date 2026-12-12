@@ -4,6 +4,7 @@
 package matrix
 
 import (
+	"encoding/json"
 	"testing"
 
 	"maunium.net/go/mautrix"
@@ -17,5 +18,15 @@ func TestNewUIARequiredErrorFallbackStage(t *testing.T) {
 	}, true)
 	if err.PasswordFlow || err.NextStage != "m.login.terms" || err.Rejected {
 		t.Fatalf("err = %+v", err)
+	}
+}
+
+func TestUIAuthDataAfterBrowserStage(t *testing.T) {
+	raw, err := json.Marshal((&UIAuth{Session: "S"}).authData("@alice:example.org"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(raw) != `{"session":"S"}` {
+		t.Fatalf("auth = %s, want only the session", raw)
 	}
 }
