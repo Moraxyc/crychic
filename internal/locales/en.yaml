@@ -476,6 +476,29 @@ accountPasswordChanged: Password changed
 accountManagedByServer: Account Managed by Your Server
 accountManagedByServerDesc: Your server has not shared where to change these settings.
 accountDeactivate: Deactivate Account
+accountGroupEmail: Email Addresses
+accountGroupPhone: Phone Numbers
+accountAddEmail: Add Email Address
+accountAddPhone: Add Phone Number
+accountEmailAddress: Email Address
+accountPhoneNumber: Phone Number
+accountPhoneHint: Starts with + and the country code
+accountSendLink: Send Link
+accountSendCode: Send Code
+accountSending: Sending...
+accountEmailSent: "Open the link sent to {address}, then continue."
+accountCodeSent: "Enter the code sent to {address}."
+accountCode: Code
+accountAdd: Add
+accountAdding: Adding...
+accountEmailAdded: Email address added
+accountPhoneAdded: Phone number added
+accountRemoveEmail: Remove Email Address
+accountRemovePhone: Remove Phone Number
+accountRemoveConfirm: "{address} will be removed from your account."
+accountRemove: Remove
+accountRemoving: Removing...
+accountRemoved: "{address} removed"
 settingsDevicesEmpty: No devices found.
 settingsDevicesThisDevice: This Device
 settingsDevicesOtherGroup: Other Devices
@@ -834,6 +857,12 @@ errIgnoreSelf: You cannot ignore yourself
 errNoRoomKeys: There are no room keys to export
 errKeyFileInvalid: This is not a valid key file
 errKeyFilePassphrase: Wrong passphrase, or the key file is damaged
+errThreePIDInUse: This address is already used by another account
+errThreePIDDenied: Your server does not allow this address
+errThreePIDUnsupported: Your server does not support adding this
+errThreePIDNotValidated: This address has not been confirmed yet
+errThreePIDCodeInvalid: The code is not correct
+errThreePIDPhoneFormat: Enter the number with its country code, starting with +
 errCannotLeaveServerNoticeRoom: Your homeserver does not allow leaving the server notices room
 errJumpDateNoMessages: No messages around this date
 errJumpDateUnsupported: Your homeserver does not support jumping to a date

@@ -406,6 +406,29 @@ accountPasswordChanged: 密码已修改
 accountManagedByServer: 账号由服务器管理
 accountManagedByServerDesc: 服务器没有提供修改这些设置的地方。
 accountDeactivate: 停用账号
+accountGroupEmail: 邮箱地址
+accountGroupPhone: 手机号码
+accountAddEmail: 添加邮箱地址
+accountAddPhone: 添加手机号码
+accountEmailAddress: 邮箱地址
+accountPhoneNumber: 手机号码
+accountPhoneHint: 以 + 和国家代码开头
+accountSendLink: 发送链接
+accountSendCode: 发送验证码
+accountSending: 正在发送…
+accountEmailSent: "请打开发送到 {address} 的链接，然后继续。"
+accountCodeSent: "请输入发送到 {address} 的验证码。"
+accountCode: 验证码
+accountAdd: 添加
+accountAdding: 正在添加…
+accountEmailAdded: 已添加邮箱地址
+accountPhoneAdded: 已添加手机号码
+accountRemoveEmail: 移除邮箱地址
+accountRemovePhone: 移除手机号码
+accountRemoveConfirm: "{address} 将从你的账号中移除。"
+accountRemove: 移除
+accountRemoving: 正在移除…
+accountRemoved: "已移除 {address}"
 settingsDevicesEmpty: 未找到设备。
 settingsDevicesThisDevice: 当前设备
 settingsDevicesOtherGroup: 其他设备
@@ -754,6 +777,12 @@ errIgnoreSelf: 你不能屏蔽自己
 errNoRoomKeys: 没有可导出的房间密钥
 errKeyFileInvalid: 这不是有效的密钥文件
 errKeyFilePassphrase: 口令错误，或密钥文件已损坏
+errThreePIDInUse: 该地址已被其他账号使用
+errThreePIDDenied: 服务器不允许使用该地址
+errThreePIDUnsupported: 服务器不支持添加此类地址
+errThreePIDNotValidated: 该地址尚未确认
+errThreePIDCodeInvalid: 验证码不正确
+errThreePIDPhoneFormat: 请输入带国家代码的号码，以 + 开头
 errCannotLeaveServerNoticeRoom: 你的主服务器不允许退出服务器通知房间
 errJumpDateNoMessages: 此日期前后没有消息
 errJumpDateUnsupported: 你的主服务器不支持跳转到日期

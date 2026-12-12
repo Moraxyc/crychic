@@ -85,6 +85,27 @@ func TestParseServerCapabilitiesChangePassword(t *testing.T) {
 	}
 }
 
+func TestParseServerCapabilitiesThreePIDChanges(t *testing.T) {
+	tests := []struct {
+		name string
+		raw  string
+		want bool
+	}{
+		{"absent", `{"capabilities":{}}`, true},
+		{"disabled", `{"capabilities":{"m.3pid_changes":{"enabled":false}}}`, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := parseServerCapabilities(parseCapsJSON(t, tt.raw), nil, nil); got.CanChangeThreePIDs != tt.want {
+				t.Fatalf("CanChangeThreePIDs = %v, want %v", got.CanChangeThreePIDs, tt.want)
+			}
+		})
+	}
+	if !defaultServerCapabilities().CanChangeThreePIDs {
+		t.Fatal("address changes should be offered before capabilities load")
+	}
+}
+
 func TestParseServerCapabilitiesUploadLimit(t *testing.T) {
 	caps := parseCapsJSON(t, `{"capabilities":{}}`)
 	if got := parseServerCapabilities(caps, &mautrix.RespMediaConfig{UploadSize: 50_000_000}, nil); got.UploadSizeLimit != 50_000_000 {

@@ -888,6 +888,18 @@ func formatMatrixError(msgs locales.Messages, err error) string {
 		return msgs.ErrKeyFileInvalid()
 	case errors.Is(err, matrix.ErrKeyFilePassphrase):
 		return msgs.ErrKeyFilePassphrase()
+	case errors.Is(err, matrix.ErrThreePIDInUse):
+		return msgs.ErrThreePIDInUse()
+	case errors.Is(err, matrix.ErrThreePIDDenied):
+		return msgs.ErrThreePIDDenied()
+	case errors.Is(err, matrix.ErrThreePIDUnsupported):
+		return msgs.ErrThreePIDUnsupported()
+	case errors.Is(err, matrix.ErrThreePIDNotValidated):
+		return msgs.ErrThreePIDNotValidated()
+	case errors.Is(err, matrix.ErrThreePIDCodeInvalid):
+		return msgs.ErrThreePIDCodeInvalid()
+	case errors.Is(err, matrix.ErrThreePIDPhoneFormat):
+		return msgs.ErrThreePIDPhoneFormat()
 	default:
 		return err.Error()
 	}

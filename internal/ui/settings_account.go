@@ -8,6 +8,19 @@ import (
 	nsui "github.com/nsgo-dev/nsgo/ui"
 )
 
+// accountLoading reports whether anything on the Account tab is loading.
+func (s *settingsState) accountLoading() bool {
+	return s.app.account.loading.Get() || s.app.threePID.loading.Get()
+}
+
+// refreshAccountTab reloads what the Account tab shows.
+func (s *settingsState) refreshAccountTab() {
+	s.app.refreshAccount(s.cx)
+	if s.app.threePIDsLoaded() {
+		s.app.refreshThreePIDs(s.cx)
+	}
+}
+
 // accountPage lists what can be done with the account itself. Each group
 // decides on its own whether it applies, from where the account is managed
 // and what the server allows.
@@ -41,6 +54,7 @@ func (s *settingsState) accountPage(cx *core.Scope) core.Node {
 			},
 			a.accountPageGroup(cx),
 			a.passwordGroup(cx),
+			a.threePIDGroups(cx),
 		},
 	}
 }

@@ -854,7 +854,7 @@ func (s *settingsState) buildContentPane(cx *core.Scope, compact bool) core.Node
 							},
 						},
 					},
-					s.refreshControl(s.cx, "account", s.app.account.loading.Get, locales.SettingsAccountRefresh, func() { s.app.refreshAccount(s.cx) }),
+					s.refreshControl(s.cx, "account", s.accountLoading, locales.SettingsAccountRefresh, s.refreshAccountTab),
 					s.refreshControl(s.cx, "devices", s.app.ownDevices.loading.Get, locales.SettingsDevicesRefresh, s.refreshDevices),
 					s.refreshControl(s.cx, "server", s.serverView.loading.Get, locales.SettingsServerRefresh, func() {
 						s.app.refreshServerInfo(s.cx, s.serverView)

@@ -26,7 +26,7 @@ func newAccountTestApp(t *testing.T, setup ...func(*App)) (*App, *nsgotest.App) 
 	a := NewApp(config.Dirs{}, config.NewPrefsStore("", config.DefaultPreferences()), st)
 	a.accountManagementFn = func(context.Context) (*matrix.AccountManagement, error) { return nil, nil }
 	a.serverCapsFn = func() matrix.ServerCapabilities {
-		return matrix.ServerCapabilities{Loaded: true, CanChangePassword: true}
+		return matrix.ServerCapabilities{Loaded: true, CanChangePassword: true, CanChangeThreePIDs: true}
 	}
 	for _, fn := range setup {
 		fn(a)
