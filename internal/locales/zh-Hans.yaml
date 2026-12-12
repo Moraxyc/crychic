@@ -429,6 +429,13 @@ accountRemoveConfirm: "{address} 将从你的账号中移除。"
 accountRemove: 移除
 accountRemoving: 正在移除…
 accountRemoved: "已移除 {address}"
+accountDeactivateDesc: 永久停用此账号
+accountDeactivateWarning: 你将在所有设备上登出，任何人（包括你自己）都无法再使用这个账号。此操作无法撤销。
+accountDeactivateErase: 抹除我的数据
+accountDeactivateEraseDesc: 请服务器尽可能删除你的消息和个人资料
+accountDeactivateConfirm: 停用
+accountDeactivating: 正在停用…
+accountDeactivated: 账号已停用
 settingsDevicesEmpty: 未找到设备。
 settingsDevicesThisDevice: 当前设备
 settingsDevicesOtherGroup: 其他设备

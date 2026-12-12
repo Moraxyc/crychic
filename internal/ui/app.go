@@ -139,9 +139,10 @@ type App struct {
 	accountManagementFn       func(ctx context.Context) (*matrix.AccountManagement, error)
 	deleteOwnDevicesFn        func(ctx context.Context, deviceIDs []id.DeviceID, auth *matrix.UIAuth) error
 
-	account          accountState
-	changePasswordFn func(ctx context.Context, newPassword string, logoutDevices bool, auth *matrix.UIAuth) error
-	threePID         threePIDState
+	account             accountState
+	changePasswordFn    func(ctx context.Context, newPassword string, logoutDevices bool, auth *matrix.UIAuth) error
+	deactivateAccountFn func(ctx context.Context, erase bool, auth *matrix.UIAuth) error
+	threePID            threePIDState
 	// threePIDAPI replaces the server for the email and phone groups in tests.
 	threePIDAPI threePIDBackend
 
@@ -581,6 +582,7 @@ func (a *App) Root(cx *core.Scope) core.Node {
 	a.account = newAccountState(cx)
 	a.threePID = newThreePIDState(cx)
 	a.changePasswordOpen = core.NewSignal(cx, false)
+	a.deactivateOpen = core.NewSignal(cx, false)
 	a.dismissedPin = make(map[id.RoomID]id.EventID)
 	a.dismissedPinRev = core.NewSignal[uint64](cx, 0)
 
@@ -686,6 +688,7 @@ func (a *App) Root(cx *core.Scope) core.Node {
 					a.changePasswordDialog(cx),
 					a.addThreePIDDialog(cx),
 					a.removeThreePIDDialog(cx),
+					a.deactivateDialog(cx),
 					a.membersDialog(cx),
 					a.downloadsDialog(cx),
 					a.attachmentsDialog(cx),

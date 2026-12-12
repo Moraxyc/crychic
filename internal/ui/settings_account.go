@@ -55,6 +55,7 @@ func (s *settingsState) accountPage(cx *core.Scope) core.Node {
 			a.accountPageGroup(cx),
 			a.passwordGroup(cx),
 			a.threePIDGroups(cx),
+			a.deactivateGroup(cx),
 		},
 	}
 }

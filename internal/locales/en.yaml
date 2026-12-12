@@ -499,6 +499,13 @@ accountRemoveConfirm: "{address} will be removed from your account."
 accountRemove: Remove
 accountRemoving: Removing...
 accountRemoved: "{address} removed"
+accountDeactivateDesc: Permanently close this account
+accountDeactivateWarning: You will be signed out everywhere, and nobody will be able to use this account again, including you. This cannot be undone.
+accountDeactivateErase: Erase My Data
+accountDeactivateEraseDesc: Ask the server to remove your messages and profile as far as it can
+accountDeactivateConfirm: Deactivate
+accountDeactivating: Deactivating...
+accountDeactivated: Account deactivated
 settingsDevicesEmpty: No devices found.
 settingsDevicesThisDevice: This Device
 settingsDevicesOtherGroup: Other Devices
