@@ -29,25 +29,22 @@ func sendKeysMinTrustFor(neverUnverified bool) id.TrustState {
 	return sendKeysMinTrust
 }
 
-// shareKeysMinTrustFor maps the NeverSendToUnverifiedDevices preference to the
-// mautrix ShareKeysMinTrust threshold for forwarding own session keys on
-// request from another own device. Off lets any own device request keys,
-// matching the off-state send threshold; the recipient-list check for other
-// users' devices in mautrix's default handler is unchanged.
-func shareKeysMinTrustFor(neverUnverified bool) id.TrustState {
-	if !neverUnverified {
-		return id.TrustStateUnset
-	}
-	return id.TrustStateCrossSignedTOFU
-}
+// shareKeysMinTrust is the least trust an own device needs for this one to
+// answer its room key requests with the sessions it holds. The homeserver
+// lists the account's devices, so a device it adds must not receive history:
+// only devices the user cross-signed do, whatever NeverSendToUnverifiedDevices
+// says about new room keys. Other users' requests keep mautrix's
+// recipient-list check.
+const shareKeysMinTrust = id.TrustStateCrossSignedTOFU
 
-// applySendKeysTrust sets both key-sharing thresholds from the preference in
-// one place so the subscribe path cannot drift from startup.
+// applySendKeysTrust sets the send threshold from the preference, and the
+// share threshold with it, in one place so the subscribe path cannot drift
+// from startup.
 func (s *Service) applySendKeysTrust(neverUnverified bool) {
 	if s.client == nil {
 		return
 	}
-	s.client.SetSendKeysTrust(sendKeysMinTrustFor(neverUnverified), shareKeysMinTrustFor(neverUnverified))
+	s.client.SetSendKeysTrust(sendKeysMinTrustFor(neverUnverified), shareKeysMinTrust)
 }
 
 // rotateOutboundSessionsForTrustChange drops stored outbound Megolm

@@ -4,16 +4,19 @@
 package matrix
 
 import (
+	"context"
 	"testing"
 
 	"crychic/internal/hicli/database"
+	"maunium.net/go/mautrix"
 	"maunium.net/go/mautrix/crypto"
+	"maunium.net/go/mautrix/event"
 	"maunium.net/go/mautrix/id"
 
 	"crychic/internal/state"
 )
 
-func TestKeyShareThresholdsFollowPreference(t *testing.T) {
+func TestSendKeysThresholdFollowsPreference(t *testing.T) {
 	t.Parallel()
 	if got := sendKeysMinTrustFor(false); got != id.TrustStateUnset {
 		t.Errorf("off send = %v, want unset", got)
@@ -21,14 +24,35 @@ func TestKeyShareThresholdsFollowPreference(t *testing.T) {
 	if got := sendKeysMinTrustFor(true); got != id.TrustStateCrossSignedUntrusted {
 		t.Errorf("on send = %v, want cross-signed-untrusted", got)
 	}
-	if got := shareKeysMinTrustFor(false); got != id.TrustStateUnset {
-		t.Errorf("off share = %v, want unset", got)
+}
+
+// An own device the homeserver lists but the user never cross-signed must
+// not receive room key history, with the preference on or off.
+func TestShareKeysMinTrustExcludesUncrossSignedOwnDevices(t *testing.T) {
+	t.Parallel()
+	for _, state := range []id.TrustState{id.TrustStateUnset, id.TrustStateUnknownDevice, id.TrustStateForwarded, id.TrustStateCrossSignedUntrusted} {
+		if state >= shareKeysMinTrust {
+			t.Errorf("own device with trust %v would receive room key history", state)
+		}
 	}
-	if got := shareKeysMinTrustFor(true); got != id.TrustStateCrossSignedTOFU {
-		t.Errorf("on share = %v, want cross-signed-tofu", got)
+	for _, state := range []id.TrustState{id.TrustStateCrossSignedTOFU, id.TrustStateCrossSignedVerified, id.TrustStateVerified} {
+		if state < shareKeysMinTrust {
+			t.Errorf("cross-signed own device with trust %v would not receive room key history", state)
+		}
 	}
-	if id.TrustStateUnset < shareKeysMinTrustFor(false) {
-		t.Error("off share threshold would still exclude unverified own devices")
+}
+
+// The threshold is what mautrix checks before it forwards a session to an
+// own device that asks for it, so a device with no cross-signature, as a
+// homeserver can list, gets a refusal instead of the session.
+func TestUncrossSignedOwnDeviceKeyRequestRefused(t *testing.T) {
+	t.Parallel()
+	mach := crypto.NewOlmMachine(&mautrix.Client{UserID: "@me:example.org", DeviceID: "THIS"}, nil, crypto.NewMemoryStore(nil), nil)
+	mach.ShareKeysMinTrust = shareKeysMinTrust
+	planted := &id.Device{UserID: "@me:example.org", DeviceID: "PLANTED", Trust: id.TrustStateUnset}
+	rejection := mach.AllowKeyShare(context.Background(), planted, event.RequestedKeyInfo{RoomID: "!room:example.org", SessionID: "session"})
+	if rejection == nil || rejection.Code != crypto.KeyShareRejectUnverified.Code {
+		t.Fatalf("key request from an uncross-signed own device = %+v, want an unverified refusal", rejection)
 	}
 }
 
