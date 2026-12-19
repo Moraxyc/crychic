@@ -252,6 +252,13 @@ func TestSanitizeFilename(t *testing.T) {
 		{"..", "attachment"},
 		{"invoice\u202efdp.exe", "invoicefdp.exe"},
 		{"a\u200bb\x00.txt", "ab.txt"},
+		{"invoice.exe:report.pdf", "invoice.exe_report.pdf"},
+		{`what?<now>|"*.txt`, "what__now____.txt"},
+		{"CON.txt", "_CON.txt"},
+		{"com1", "_com1"},
+		{"lpt².log", "_lpt².log"},
+		{"console.txt", "console.txt"},
+		{"COM10.txt", "COM10.txt"},
 	}
 	for _, tc := range tests {
 		if got := SanitizeFilename(tc.in); got != tc.want {

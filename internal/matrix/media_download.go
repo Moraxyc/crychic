@@ -233,7 +233,8 @@ func attachmentTarget(destDir, filename string) (string, error) {
 
 // writeAttachment writes r to a new file at dst and returns the bytes
 // written. With replace it writes a temporary file beside dst and renames it
-// over dst, so a failed write leaves any file there as it was.
+// over dst, so a failed write leaves any file there as it was. The file is
+// marked as downloaded, as a sender chose what it holds.
 func writeAttachment(dst string, r io.Reader, replace bool) (int64, error) {
 	var out *os.File
 	var err error
@@ -254,8 +255,10 @@ func writeAttachment(dst string, r io.Reader, replace bool) (int64, error) {
 	}
 	if err != nil {
 		_ = os.Remove(out.Name())
+		return n, err
 	}
-	return n, err
+	markFromInternet(dst)
+	return n, nil
 }
 
 func newFileClient() *http.Client {
@@ -566,11 +569,37 @@ func SanitizeFilename(name string) string {
 	// Strip any path separators or traversal components.
 	name = strings.ReplaceAll(name, "\\", "/")
 	name = filepath.Base(name)
+	// Windows reads a colon as the start of a stream name, so "a.exe:x"
+	// would write a.exe, and refuses the other characters.
+	name = strings.Map(func(r rune) rune {
+		if strings.ContainsRune(`<>:"|?*`, r) {
+			return '_'
+		}
+		return r
+	}, name)
 	name = strings.Trim(name, ". ")
 	if name == "" || name == "." || name == "/" {
 		return "attachment"
 	}
+	// Windows opens a device for these names, whatever the extension.
+	stem, _, _ := strings.Cut(name, ".")
+	if isWindowsDeviceName(stem) {
+		name = "_" + name
+	}
 	return name
+}
+
+func isWindowsDeviceName(stem string) bool {
+	s := strings.ToUpper(strings.TrimRight(stem, " "))
+	switch s {
+	case "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$":
+		return true
+	}
+	if len(s) < 4 || (s[:3] != "COM" && s[:3] != "LPT") {
+		return false
+	}
+	n := s[3:]
+	return len(n) == 1 && n[0] >= '0' && n[0] <= '9' || n == "¹" || n == "²" || n == "³"
 }
 
 func uniqueFilePath(dir, name string) string {
