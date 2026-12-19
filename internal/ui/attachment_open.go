@@ -12,28 +12,24 @@ import (
 	"strings"
 )
 
-// runnableExtensions name files that a system handler runs, installs, or
-// renders with script access instead of just showing.
-var runnableExtensions = map[string]bool{
-	// Linux
-	".desktop": true, ".appimage": true, ".flatpak": true, ".flatpakref": true, ".flatpakrepo": true,
-	".deb": true, ".rpm": true, ".run": true, ".bin": true,
-	// Scripts
-	".sh": true, ".bash": true, ".zsh": true, ".fish": true, ".csh": true, ".ksh": true,
-	".py": true, ".pyw": true, ".pl": true, ".rb": true, ".php": true, ".js": true, ".mjs": true,
-	".jar": true, ".jnlp": true,
-	// Windows
-	".exe": true, ".msi": true, ".msix": true, ".appx": true, ".com": true, ".bat": true, ".cmd": true,
-	".ps1": true, ".psm1": true, ".vbs": true, ".vbe": true, ".jse": true, ".wsf": true, ".wsh": true,
-	".hta": true, ".scr": true, ".cpl": true, ".lnk": true, ".reg": true, ".pif": true, ".url": true,
-	// macOS
-	".app": true, ".command": true, ".tool": true, ".pkg": true, ".dmg": true, ".workflow": true,
-	".scpt": true, ".applescript": true, ".terminal": true, ".webloc": true, ".fileloc": true, ".inetloc": true,
-	// Android
-	".apk": true,
-	// Documents a browser opens from file:// with scripts enabled
-	".html": true, ".htm": true, ".xhtml": true, ".shtml": true, ".mht": true, ".mhtml": true,
-	".svg": true, ".svgz": true,
+// viewableExtensions name the files that opening hands to an app that only
+// shows them: pictures, sound, video, PDFs, plain text and Office documents
+// that cannot hold macros. Any other file a sender chose stays in Downloads
+// to show in the folder, since the types a system handler runs, installs,
+// mounts or renders with scripts keep growing (.chm, .msc, .iso, .xll, ...)
+// and a list of them is never complete.
+var viewableExtensions = map[string]bool{
+	// Pictures
+	".png": true, ".jpg": true, ".jpeg": true, ".gif": true, ".webp": true, ".avif": true,
+	".heic": true, ".heif": true, ".bmp": true, ".tif": true, ".tiff": true, ".jxl": true,
+	// Sound
+	".mp3": true, ".m4a": true, ".aac": true, ".ogg": true, ".oga": true, ".opus": true,
+	".flac": true, ".wav": true,
+	// Video
+	".mp4": true, ".m4v": true, ".mov": true, ".webm": true, ".mkv": true, ".avi": true,
+	// Documents
+	".pdf": true, ".txt": true, ".md": true, ".csv": true, ".log": true, ".json": true,
+	".docx": true, ".xlsx": true, ".pptx": true, ".odt": true, ".ods": true, ".odp": true,
 }
 
 // runnableMagic starts executables and launchers whatever their name says.
@@ -51,7 +47,7 @@ var runnableMagic = [][]byte{
 // default app only shows it. Both the name and the content decide, since
 // the sender chose both.
 func safeToOpen(path string) bool {
-	if runnableExtensions[strings.ToLower(filepath.Ext(path))] {
+	if !viewableExtensions[strings.ToLower(filepath.Ext(path))] {
 		return false
 	}
 	f, err := os.Open(path)

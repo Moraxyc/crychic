@@ -28,6 +28,14 @@ func TestSafeToOpen(t *testing.T) {
 		{"photo.png", []byte("<?xml version=\"1.0\"?><svg onload=\"x()\"/>"), false},
 		{"README", []byte("<svg xmlns=\"http://www.w3.org/2000/svg\"/>"), false},
 		{"Setup.EXE", []byte("data"), false},
+		{"PHOTO.JPG", []byte("\xff\xd8\xff\xe0"), true},
+		{"guide.chm", []byte("ITSF\x03\x00\x00\x00"), false},
+		{"console.msc", []byte("<?xml version=\"1.0\"?><MMC_ConsoleFile/>"), false},
+		{"disk.iso", make([]byte, 512), false},
+		{"addin.xll", []byte("data"), false},
+		{"budget.xlsm", []byte("PK\x03\x04"), false},
+		{"notes", []byte("hello"), false},
+		{"notes.txt:evil", []byte("hello"), false},
 	}
 	dir := t.TempDir()
 	for i, tc := range tests {
