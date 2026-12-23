@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/liustack/sqlite/search"
 	"github.com/rs/zerolog"
 	"go.mau.fi/util/exmaps"
 	"go.mau.fi/util/exslices"
@@ -794,9 +795,16 @@ func (h *HiClient) SearchLocal(ctx context.Context, params *jsoncmd.SearchParams
 			return nil, fmt.Errorf("invalid next_batch value: %q", params.NextBatch)
 		}
 	}
+	var match string
+	if strings.TrimSpace(params.SearchTerm) != "" {
+		var err error
+		if match, err = search.Expr(database.EventSearchTokenize, params.SearchTerm); err != nil {
+			return nil, err
+		}
+	}
 	resp, err := h.DB.Event.Search(
 		ctx,
-		params.SearchTerm,
+		match,
 		params.RawLike,
 		params.RoomIDs,
 		params.Senders,

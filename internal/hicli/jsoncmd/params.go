@@ -302,7 +302,7 @@ type PaginateManualParams struct {
 }
 
 type SearchParams struct {
-	// The search term to search for. This is passed directly to an SQLite fts5 MATCH query.
+	// The search term as the user typed it. Messages that hold every word of it match.
 	SearchTerm string `json:"search_term"`
 	// An extra search term to match against the raw content JSON.
 	RawLike string `json:"raw_like,omitempty"`
