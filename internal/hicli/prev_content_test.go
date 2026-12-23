@@ -21,7 +21,7 @@ import (
 
 func TestFillPrevContentFromReplacesState(t *testing.T) {
 	const room id.RoomID = "!room:example.org"
-	sqlDB, err := sqlite.Open("file:"+filepath.Join(t.TempDir(), "hicli.db"), database.SearchTextFunction())
+	sqlDB, err := sqlite.Open("file:" + filepath.Join(t.TempDir(), "hicli.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

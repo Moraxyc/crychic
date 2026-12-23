@@ -15,7 +15,6 @@ import (
 	"testing"
 	"time"
 
-	"crychic/internal/hicli/database"
 	"github.com/liustack/sqlite"
 	"github.com/rs/zerolog"
 	"go.mau.fi/util/dbutil"
@@ -30,7 +29,7 @@ func TestKeyBackupUploadControl(t *testing.T) {
 	const roomID id.RoomID = "!room:example.org"
 	const backupPath = "/_matrix/client/v3/room_keys/keys"
 	ctx := t.Context()
-	sqlDB, err := sqlite.Open("file:"+filepath.Join(t.TempDir(), "hicli.db"), database.SearchTextFunction())
+	sqlDB, err := sqlite.Open("file:" + filepath.Join(t.TempDir(), "hicli.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

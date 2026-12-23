@@ -22,7 +22,7 @@ import (
 
 func openMatrixTestDB(t *testing.T, path string) (*sql.DB, *database.Database) {
 	t.Helper()
-	raw, err := sqlite.Open("file:"+path+"?_pragma=journal_mode(WAL)&_pragma=foreign_keys(ON)", database.SearchTextFunction())
+	raw, err := sqlite.Open("file:" + path + "?_pragma=journal_mode(WAL)&_pragma=foreign_keys(ON)")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -24,7 +24,7 @@ import (
 // New returns userID's client, which is not started and sends its requests to hs.
 func New(t *testing.T, userID id.UserID, hs http.Handler) *hicli.HiClient {
 	t.Helper()
-	sqlDB, err := sqlite.Open("file:"+filepath.Join(t.TempDir(), "matrix.db"), database.SearchTextFunction())
+	sqlDB, err := sqlite.Open("file:" + filepath.Join(t.TempDir(), "matrix.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

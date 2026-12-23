@@ -17,7 +17,7 @@ import (
 
 func openTestDB(t *testing.T) (*sql.DB, *Database) {
 	t.Helper()
-	raw, err := sqlite.Open("file:"+t.TempDir()+"/matrix.db", SearchTextFunction())
+	raw, err := sqlite.Open("file:" + t.TempDir() + "/matrix.db")
 	if err != nil {
 		t.Fatal(err)
 	}

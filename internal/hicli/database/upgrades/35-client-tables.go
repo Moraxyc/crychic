@@ -60,8 +60,6 @@ CREATE TABLE crychic_scheduled_messages_new (
 	send_at      INTEGER NOT NULL,
 	failed       INTEGER NOT NULL DEFAULT 0
 ) STRICT;
-
-CREATE TABLE IF NOT EXISTS crychic_search_version (version INTEGER NOT NULL);
 `); err != nil {
 		return err
 	}
@@ -84,70 +82,14 @@ CREATE TABLE IF NOT EXISTS crychic_search_version (version INTEGER NOT NULL);
 			return err
 		}
 	}
-	// Older clients built the index outside migrations. Reuse it unless an
-	// event table rebuild dropped a trigger or the tokenizer was different.
-	var current bool
-	if err := db.QueryRow(ctx, `
-SELECT COALESCE(MAX(version), 0) = 1 AND
-	(SELECT count(*) FROM sqlite_master WHERE name IN
-		('crychic_search', 'crychic_search_insert', 'crychic_search_decrypted', 'crychic_search_delete')) = 4
-FROM crychic_search_version`).Scan(&current); err != nil {
-		return err
-	}
-	if !current {
-		if _, err := db.Exec(ctx, `
+	// Older clients built crychic_search outside migrations. Its triggers call
+	// crychic_search_text, which no build registers any more, so they must go
+	// before a later upgrade writes to event.
+	_, err := db.Exec(ctx, `
 DROP TRIGGER IF EXISTS crychic_search_insert;
 DROP TRIGGER IF EXISTS crychic_search_decrypted;
 DROP TRIGGER IF EXISTS crychic_search_delete;
 DROP TABLE IF EXISTS crychic_search;
-CREATE VIRTUAL TABLE IF NOT EXISTS crychic_search USING fts5 (
-	body,
-	tokenize='porter unicode61 remove_diacritics 2',
-	content='',
-	contentless_delete=1,
-	detail=full
-);
-
-CREATE TRIGGER IF NOT EXISTS crychic_search_insert
-	AFTER INSERT ON event
-	WHEN COALESCE(NEW.decrypted_type, NEW.type) IN ('m.room.message', 'm.sticker')
-		AND NEW.state_key IS NULL
-		AND crychic_search_text(COALESCE(NEW.decrypted, NEW.content) ->> '$.body') <> ''
-BEGIN
-	INSERT INTO crychic_search(rowid, body)
-	VALUES (NEW.rowid, crychic_search_text(COALESCE(NEW.decrypted, NEW.content) ->> '$.body'));
-END;
-
-CREATE TRIGGER IF NOT EXISTS crychic_search_decrypted
-	AFTER UPDATE ON event
-	WHEN NEW.type = 'm.room.encrypted'
-		AND OLD.decrypted IS NULL
-		AND OLD.decrypted_type IS NULL
-		AND NEW.decrypted_type IN ('m.room.message', 'm.sticker')
-		AND NEW.state_key IS NULL
-		AND crychic_search_text(NEW.decrypted ->> '$.body') <> ''
-BEGIN
-	INSERT INTO crychic_search(rowid, body)
-	VALUES (NEW.rowid, crychic_search_text(NEW.decrypted ->> '$.body'));
-END;
-
-CREATE TRIGGER IF NOT EXISTS crychic_search_delete
-	AFTER DELETE ON event
-	WHEN COALESCE(OLD.decrypted_type, OLD.type) IN ('m.room.message', 'm.sticker')
-		AND OLD.state_key IS NULL
-BEGIN
-	DELETE FROM crychic_search WHERE rowid = OLD.rowid;
-END;
-INSERT INTO crychic_search(rowid, body)
-SELECT rowid, text FROM (
-	SELECT rowid, crychic_search_text(COALESCE(decrypted, content) ->> '$.body') AS text
-	FROM event
-	WHERE COALESCE(decrypted_type, type) IN ('m.room.message', 'm.sticker')
-		AND state_key IS NULL
-) WHERE text <> '';`); err != nil {
-			return err
-		}
-	}
-	_, err := db.Exec(ctx, "DROP TABLE IF EXISTS crychic_search_version")
+DROP TABLE IF EXISTS crychic_search_version;`)
 	return err
 })

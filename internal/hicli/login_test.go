@@ -19,13 +19,11 @@ import (
 	"github.com/rs/zerolog"
 	"go.mau.fi/util/dbutil"
 	"maunium.net/go/mautrix"
-
-	"crychic/internal/hicli/database"
 )
 
 func newUnauthenticatedTestClient(t *testing.T) *HiClient {
 	t.Helper()
-	sqlDB, err := sqlite.Open("file:"+filepath.Join(t.TempDir(), "hicli.db"), database.SearchTextFunction())
+	sqlDB, err := sqlite.Open("file:" + filepath.Join(t.TempDir(), "hicli.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

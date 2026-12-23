@@ -17,6 +17,8 @@ import (
 	"strings"
 	"time"
 
+	// Registers the dictionary of chinese1, the tokenizer of event_search.
+	_ "github.com/liustack/sqlite/chinese"
 	"github.com/tidwall/gjson"
 	"go.mau.fi/util/dbutil"
 	"go.mau.fi/util/exerrors"
@@ -186,6 +188,11 @@ func (eq *EventQuery) GetMentions(ctx context.Context, ts time.Time, unreadType 
 	query := getEventBaseQuery + " WHERE timestamp <= ? AND unread_type > 0 AND (unread_type & ?) != 0 AND " + filter + " ORDER BY timestamp DESC LIMIT ?"
 	return eq.QueryMany(ctx, query, append(args, limit)...)
 }
+
+// EventSearchTokenize is the tokenize option of event_search (upgrade 45).
+// search.Expr and search.Snippet take it to cut a query as the table cuts
+// its rows.
+const EventSearchTokenize = "porter chinese1"
 
 func (eq *EventQuery) Search(
 	ctx context.Context,

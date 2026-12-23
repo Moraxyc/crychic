@@ -25,7 +25,7 @@ import (
 
 func newSyncTestClient(t *testing.T, handler http.HandlerFunc) *HiClient {
 	t.Helper()
-	sqlDB, err := sqlite.Open("file:"+filepath.Join(t.TempDir(), "hicli.db"), database.SearchTextFunction())
+	sqlDB, err := sqlite.Open("file:" + filepath.Join(t.TempDir(), "hicli.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

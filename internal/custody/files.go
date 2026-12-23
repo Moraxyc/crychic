@@ -21,7 +21,6 @@ import (
 	"crychic/internal/config"
 	"crychic/internal/dbguard"
 	"crychic/internal/hicli"
-	"crychic/internal/hicli/database"
 	"crychic/internal/instance"
 )
 
@@ -219,13 +218,13 @@ func openMigrationDB(path string, key []byte) (*sql.DB, error) {
 	return OpenMatrixDB(dsn, key)
 }
 
-// OpenMatrixDB opens a Matrix SQLite database with the functions its schema
-// requires. A nil key opens a plaintext database.
+// OpenMatrixDB opens a Matrix SQLite database. A nil key opens a plaintext
+// database.
 func OpenMatrixDB(dsn string, key []byte) (*sql.DB, error) {
 	if key == nil {
-		return sqlite.Open(dsn, database.SearchTextFunction())
+		return sqlite.Open(dsn)
 	}
-	return sqlite.OpenEncrypted(dsn, key, database.SearchTextFunction())
+	return sqlite.OpenEncrypted(dsn, key)
 }
 
 func checkDatabase(ctx context.Context, path string, key []byte) (counts map[string]int64, err error) {

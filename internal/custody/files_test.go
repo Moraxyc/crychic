@@ -89,7 +89,7 @@ func TestDatabaseEncryptionRoundTrip(t *testing.T) {
 			key   []byte
 			query string
 		}{
-			{filepath.Join(dirs.Data, "matrix.db"), keys.Matrix, `SELECT count(*) FROM event WHERE rowid=42 AND rowid IN (SELECT rowid FROM event_search WHERE event_search MATCH 'synthetic') AND rowid IN (SELECT rowid FROM crychic_search WHERE crychic_search MATCH '京大') AND (SELECT user_version FROM pragma_user_version)=19 AND (SELECT application_id FROM pragma_application_id)=77`},
+			{filepath.Join(dirs.Data, "matrix.db"), keys.Matrix, `SELECT count(*) FROM event WHERE rowid=42 AND rowid IN (SELECT rowid FROM event_search WHERE event_search MATCH 'synthetic 京大') AND (SELECT user_version FROM pragma_user_version)=19 AND (SELECT application_id FROM pragma_application_id)=77`},
 			{filepath.Join(dirs.Cache, "cache.db"), keys.Cache, `SELECT count(*) FROM media_cache WHERE CAST(data AS TEXT)='synthetic media'`},
 		} {
 			data, err := os.ReadFile(file.path)

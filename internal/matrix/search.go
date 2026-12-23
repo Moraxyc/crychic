@@ -6,38 +6,36 @@ package matrix
 import (
 	"context"
 	"database/sql"
+	"strings"
 
 	"crychic/internal/hicli/database"
+	"github.com/liustack/sqlite/search"
 	"maunium.net/go/mautrix/id"
 
 	"crychic/internal/msc"
 )
 
 // searchEventRowIDs returns the newest messages, at most limit, that hold
-// every word and every run of Chinese, Japanese or Korean in query, in roomIDs
-// or, when empty, in any joined room. When sender is non-empty, only messages
+// every word of query, in roomIDs or, when empty, in any joined room. When sender is non-empty, only messages
 // from sender are returned (and an empty query lists their newest messages).
 func searchEventRowIDs(ctx context.Context, db *sql.DB, query string, roomIDs []id.RoomID, sender id.UserID, limit, offset int) ([]database.EventRowID, error) {
 	if offset < 0 {
 		offset = 0
 	}
-	match, cjk := database.MatchQuery(query)
-	if match == "" && sender == "" {
+	hasQuery := strings.TrimSpace(query) != ""
+	if !hasQuery && sender == "" {
 		return nil, nil
 	}
 	var args []any
 	q := `SELECT rowid FROM event WHERE redacted_by IS NULL AND unsigned ->> ? IS NULL`
 	args = append(args, msc.SoftFailed.Unstable)
-	if match != "" {
-		// A query of words alone may stand in gomuks' index, or, for a word
-		// written against CJK text without a space, only in crychic_search.
-		cond := `rowid IN (SELECT rowid FROM crychic_search WHERE crychic_search MATCH ?)`
-		args = append(args, match)
-		if !cjk {
-			cond = `(` + cond + ` OR rowid IN (SELECT rowid FROM event_search WHERE event_search MATCH ?))`
-			args = append(args, match)
+	if hasQuery {
+		q += ` AND rowid IN (SELECT rowid FROM event_search WHERE event_search MATCH ?)`
+		expr, err := search.Expr(database.EventSearchTokenize, query)
+		if err != nil {
+			return nil, err
 		}
-		q += " AND " + cond
+		args = append(args, expr)
 	} else {
 		q += ` AND state_key IS NULL AND type IN ('m.room.message', 'm.room.encrypted')`
 	}

@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"net/http"
 	"slices"
-	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -151,6 +150,10 @@ func TestSearchIndex(t *testing.T) {
 	english := storeMessage(t, db, "!a:example.org", 2, "plain english release notes")
 	glued := storeMessage(t, db, "!b:example.org", 3, "用NSGo写的客户端")
 	later := storeMessage(t, db, "!a:example.org", 4, "北京见")
+	taiwan := storeMessage(t, db, "!b:example.org", 6, "下周去台湾")
+	thai := storeMessage(t, db, "!b:example.org", 7, "สวัสดีครับทุกคน")
+	bush := storeMessage(t, db, "!b:example.org", 8, "布什今天到了")
+	storeMessage(t, db, "!b:example.org", 9, "他宣布什么时候出发")
 	softFailed := storeMessage(t, db, "!a:example.org", 5, "北京 soft failed")
 	if _, err := sqlDB.Exec(`UPDATE event SET unsigned = '{"io.element.synapse.soft_failed":true}' WHERE rowid = ?`, softFailed); err != nil {
 		t.Fatal(err)
@@ -179,6 +182,10 @@ func TestSearchIndex(t *testing.T) {
 		{"客户端 nsgo", nil, []database.EventRowID{glued}},
 		{"releases", nil, []database.EventRowID{english}},
 		{"foo-bar", nil, nil},
+		{"臺灣", nil, []database.EventRowID{taiwan}},
+		{"ทุกคน", nil, []database.EventRowID{thai}},
+		{"布什", nil, []database.EventRowID{bush}},
+		{"RÉLEASE", nil, []database.EventRowID{english}},
 	} {
 		if got := search(tc.query, tc.rooms); !slices.Equal(got, tc.want) {
 			t.Errorf("search %q in %q = %v, want %v", tc.query, tc.rooms, got, tc.want)
@@ -243,30 +250,9 @@ func TestSearchAndMentionScopes(t *testing.T) {
 	}
 }
 
-func TestSearchFTSTokenizerMatchesGomuks(t *testing.T) {
-	t.Parallel()
-	// crychic_search tokenizes words as gomuks' event_search does, so a word
-	// query means the same in both.
-	sqlDB, _ := openSearchDB(t)
-	var gomuks, ours string
-	q := `SELECT sql FROM sqlite_master WHERE name = ?`
-	if err := sqlDB.QueryRow(q, "event_search").Scan(&gomuks); err != nil {
-		t.Fatal(err)
-	}
-	if err := sqlDB.QueryRow(q, "crychic_search").Scan(&ours); err != nil {
-		t.Fatal(err)
-	}
-	const tokenize = "tokenize='porter unicode61 remove_diacritics 2'"
-	for name, s := range map[string]string{"event_search": gomuks, "crychic_search": ours} {
-		if !strings.Contains(s, tokenize) {
-			t.Errorf("%s is %s, want %s", name, s, tokenize)
-		}
-	}
-}
-
 func TestClientSchemaUpgrade(t *testing.T) {
 	t.Parallel()
-	for _, mode := range []string{"fresh", "legacy", "missing trigger", "no index"} {
+	for _, mode := range []string{"fresh", "legacy", "no client tables"} {
 		t.Run(mode, func(t *testing.T) {
 			raw, db := openSearchDB(t)
 			ctx := context.Background()
@@ -282,29 +268,24 @@ func TestClientSchemaUpgrade(t *testing.T) {
 				if err := saveURLPreviewDB(ctx, raw, "example", nil, time.UnixMilli(123)); err != nil {
 					t.Fatal(err)
 				}
+				row := storeMessage(t, db, "!a:example.org", 1, "北京大学")
 				if mode == "legacy" {
 					exec(`DROP TABLE crychic_scheduled_messages;
                     CREATE TABLE crychic_scheduled_messages (delay_id TEXT PRIMARY KEY, room_id TEXT, text TEXT, formatted INTEGER, thread_root TEXT, reply_to TEXT, reply_sender TEXT, send_at INTEGER, failed INTEGER);
                     INSERT INTO crychic_scheduled_messages VALUES ('d','!a:example.org','hello',1,'','$1:example.org','@stale:example.org',123,0)`)
-				}
-				if mode != "no index" {
-					exec("CREATE TABLE crychic_search_version (version INTEGER NOT NULL)")
-					exec("INSERT INTO crychic_search_version VALUES (1)")
-				}
-				if mode != "legacy" {
-					exec("DROP TRIGGER crychic_search_insert")
-				}
-				if mode == "no index" {
-					exec("DROP TRIGGER crychic_search_decrypted")
-					exec("DROP TRIGGER crychic_search_delete")
-					exec("DROP TRIGGER crychic_search_edit")
-					exec("DROP TRIGGER crychic_search_edit_decrypted")
-					exec("DROP TABLE crychic_search")
+					// Older clients built crychic_search outside migrations, with
+					// triggers that call a function no build registers any more.
+					exec(`CREATE TABLE crychic_search_version (version INTEGER NOT NULL);
+                    INSERT INTO crychic_search_version VALUES (1);
+                    CREATE VIRTUAL TABLE crychic_search USING fts5 (body, content='', contentless_delete=1);
+                    CREATE TRIGGER crychic_search_insert AFTER INSERT ON event BEGIN
+                        INSERT INTO crychic_search(rowid, body) VALUES (NEW.rowid, crychic_search_text(NEW.content ->> '$.body'));
+                    END`)
+				} else {
 					exec("DROP TABLE crychic_read_positions")
 					exec("DROP TABLE crychic_revealed_media")
 					exec("DROP TABLE crychic_scheduled_messages")
 				}
-				row := storeMessage(t, db, "!a:example.org", 1, "北京大学")
 				if err := db.Upgrade(ctx); err != nil {
 					t.Fatal(err)
 				}
@@ -323,13 +304,60 @@ func TestClientSchemaUpgrade(t *testing.T) {
 					t.Fatalf("index after upgrade = %v, err = %v", ids, err)
 				}
 			}
-			for _, name := range []string{"crychic_read_positions", "crychic_revealed_media", "crychic_url_previews", "crychic_scheduled_messages", "crychic_search", "crychic_search_insert", "crychic_search_decrypted", "crychic_search_delete"} {
+			for _, name := range []string{"crychic_read_positions", "crychic_revealed_media", "crychic_url_previews", "crychic_scheduled_messages"} {
 				var typ string
-				if err := raw.QueryRow("SELECT type FROM sqlite_master WHERE name=? AND (type='table' OR (type='trigger' AND tbl_name='event'))", name).Scan(&typ); err != nil {
+				if err := raw.QueryRow("SELECT type FROM sqlite_master WHERE name=? AND type='table'", name).Scan(&typ); err != nil {
 					t.Errorf("%s: %v", name, err)
 				}
 			}
+			var leftover int
+			if err := raw.QueryRow("SELECT count(*) FROM sqlite_master WHERE name GLOB 'crychic_search*'").Scan(&leftover); err != nil || leftover != 0 {
+				t.Errorf("crychic_search objects after upgrade = %d, err = %v", leftover, err)
+			}
 		})
+	}
+}
+
+// A v44 database indexed words with unicode61 in event_search and runs of
+// Chinese, Japanese or Korean as pairs in crychic_search. v45 drops
+// crychic_search and indexes every message again with chinese1, which cuts
+// Chinese into words.
+func TestSearchUpgradeFromV44(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	raw, db := openSearchDB(t)
+	const room = id.RoomID("!a:example.org")
+	orig := storeMessage(t, db, room, 1, "alpha 北京")
+	storeMessage(t, db, room, 2, "unrelated")
+	edit := storeMessage(t, db, room, 3, "* 臺灣大学")
+	if _, err := raw.Exec(`UPDATE event SET relation_type = 'm.replace', content = json_set(content, '$."m.new_content"', json('{"msgtype":"m.text","body":"台湾大学"}')) WHERE rowid = ?;
+		UPDATE event SET last_edit_rowid = ? WHERE rowid = ?`, edit, edit, orig); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := raw.Exec(`DROP TABLE event_search;
+		CREATE VIRTUAL TABLE event_search USING fts5 ("from", body, tokenize='porter unicode61 remove_diacritics 2', content='', contentless_delete=1, detail=full);
+		CREATE VIRTUAL TABLE crychic_search USING fts5 (body, tokenize='porter unicode61 remove_diacritics 2', content='', contentless_delete=1, detail=full);
+		CREATE TRIGGER crychic_search_delete AFTER DELETE ON event BEGIN DELETE FROM crychic_search WHERE rowid = OLD.rowid; END;
+		UPDATE version SET version = 44, compat = 44`); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Upgrade(ctx); err != nil {
+		t.Fatal(err)
+	}
+	for query, want := range map[string][]database.EventRowID{
+		"台湾":    {orig},
+		"湾大":    {orig},
+		"alpha": nil,
+		"北京":    nil,
+	} {
+		got, err := searchEventRowIDs(ctx, raw, query, nil, "", 10, 0)
+		if err != nil || !slices.Equal(got, want) {
+			t.Errorf("search %q after upgrade = %v, err = %v; want %v", query, got, err, want)
+		}
+	}
+	var leftover int
+	if err := raw.QueryRow("SELECT count(*) FROM sqlite_master WHERE name GLOB 'crychic_search*'").Scan(&leftover); err != nil || leftover != 0 {
+		t.Errorf("crychic_search objects after upgrade = %d, err = %v", leftover, err)
 	}
 }
 

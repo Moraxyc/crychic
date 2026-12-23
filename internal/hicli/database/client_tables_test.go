@@ -10,45 +10,8 @@ import (
 	"go.mau.fi/util/dbutil"
 )
 
-func TestSearchText(t *testing.T) {
-	for _, tc := range []struct{ body, want string }{
-		{"hello world", ""},
-		{"北京大学", " 北京 京大 大学 学 "},
-		{"用NSGo写", " 用 NSGo 写 "},
-		{"好的，明天见", " 好的 的 ， 明天 天见 见 "},
-		{"トフォリゲート", " トフ フォ ォリ リゲ ゲー ート ト "},
-		{"서울에서 만나요", " 서울 울에 에서 서   만나 나요 요 "},
-	} {
-		if got := searchText(tc.body); got != tc.want {
-			t.Errorf("searchText(%q) = %q, want %q", tc.body, got, tc.want)
-		}
-	}
-}
-
-func TestMatchQuery(t *testing.T) {
-	for _, tc := range []struct {
-		query, match string
-		cjk          bool
-	}{
-		{"foo-bar", `"foo" "bar"`, false},
-		{"@alice:example.org", `"alice" "example" "org"`, false},
-		{`"hi" OR`, `"hi" "OR"`, false},
-		{" -:* ", "", false},
-		{"京大", `"京大"`, true},
-		{"北京大", `"北京 京大"`, true},
-		{"学", `"学"*`, true},
-		{"用NSGo", `"用"* "NSGo"`, true},
-		{"北京 release", `"北京" "release"`, true},
-	} {
-		match, cjk := MatchQuery(tc.query)
-		if match != tc.match || cjk != tc.cjk {
-			t.Errorf("MatchQuery(%q) = %q, %v, want %q, %v", tc.query, match, cjk, tc.match, tc.cjk)
-		}
-	}
-}
-
 func TestClientTablesUpgrade(t *testing.T) {
-	raw, err := sqlite.Open("file:"+t.TempDir()+"/matrix.db", SearchTextFunction())
+	raw, err := sqlite.Open("file:" + t.TempDir() + "/matrix.db")
 	if err != nil {
 		t.Fatal(err)
 	}
