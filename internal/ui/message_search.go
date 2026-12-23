@@ -154,6 +154,25 @@ func (a *App) openSearchHit(h state.SearchHit) {
 	}
 }
 
+// searchHitSpans is the text of h, with the words searched for in the
+// primary text color and semibold.
+func (a *App) searchHitSpans(h state.SearchHit) []core.Span {
+	if len(h.Snippet) == 0 {
+		return []core.Span{{Content: h.Body}}
+	}
+	spans := make([]core.Span, 0, len(h.Snippet))
+	for _, p := range h.Snippet {
+		span := core.Span{Content: p.Text}
+		if p.Hit {
+			span.StyleFunc = func() core.Style {
+				return core.Style{FontWeight: core.FontWeightSemibold, Color: a.roles().Text}
+			}
+		}
+		spans = append(spans, span)
+	}
+	return spans
+}
+
 // searchHitRow shows a message found by a search: its sender and time over
 // its text, and its room when the scope spans multiple rooms.
 func (a *App) searchHitRow(cx *core.Scope, item func() state.SearchHit, withRoom func() bool) core.Node {
@@ -201,7 +220,7 @@ func (a *App) searchHitRow(cx *core.Scope, item func() state.SearchHit, withRoom
 						Children: header,
 					},
 					core.Text{
-						ContentFunc:   func() string { return item().Body },
+						SpansFunc:     func() []core.Span { return a.searchHitSpans(item()) },
 						MaxLines:      8,
 						EllipsizeMode: core.EllipsizeTail,
 						StyleFunc: func() core.Style {

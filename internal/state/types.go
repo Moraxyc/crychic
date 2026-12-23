@@ -9,6 +9,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/liustack/sqlite/search"
 	"maunium.net/go/mautrix/event"
 	"maunium.net/go/mautrix/id"
 
@@ -1115,5 +1116,8 @@ type SearchHit struct {
 	SenderAvatarMXC id.ContentURIString
 	SenderColorIdx  int
 	Body            string
-	Timestamp       time.Time
+	// Snippet is the stretch of Body around the words searched for, with
+	// those words marked. It is nil for a hit found without a query.
+	Snippet   []search.Part
+	Timestamp time.Time
 }

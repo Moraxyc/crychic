@@ -14,6 +14,7 @@ import (
 
 	"crychic/internal/hicli/database"
 	"crychic/internal/hicli/jsoncmd"
+	"github.com/liustack/sqlite/search"
 	"maunium.net/go/mautrix/id"
 )
 
@@ -21,6 +22,8 @@ const (
 	serverSearchPageSize = 50
 	localSearchPageSize  = 50
 	recentMentionsLimit  = 50
+	// searchSnippetChars is about what the eight lines of a hit row show.
+	searchSnippetChars = 280
 )
 
 // SearchPage is one page of message search results. NextBatch is empty on the
@@ -62,7 +65,11 @@ func (s *Service) searchLocalPage(ctx context.Context, query string, roomIDs []i
 		}
 		return cmp.Compare(b.RowID, a.RowID)
 	})
-	page.Hits = s.eventsToSearchHits(ctx, evts)
+	hits, err := s.eventsToSearchHits(ctx, evts, query)
+	if err != nil {
+		return page, err
+	}
+	page.Hits = hits
 	if hasMore {
 		page.NextBatch = strconv.Itoa(offset + pageSize)
 	}
@@ -98,7 +105,11 @@ func (s *Service) SearchServer(ctx context.Context, query string, roomIDs []id.R
 			return evt == nil || evt.Sender != sender
 		})
 	}
-	page := &SearchPage{Hits: s.eventsToSearchHits(ctx, evts)}
+	hits, err := s.eventsToSearchHits(ctx, evts, query)
+	if err != nil {
+		return nil, err
+	}
+	page := &SearchPage{Hits: hits}
 	// A server that repeats the token it was given would page forever.
 	if resp.NextBatch != nextBatch {
 		page.NextBatch = resp.NextBatch
@@ -116,7 +127,7 @@ func (s *Service) GetRecentMentions(ctx context.Context, roomIDs []id.RoomID) ([
 	if err != nil {
 		return nil, err
 	}
-	return s.eventsToSearchHits(ctx, resp.Events), nil
+	return s.eventsToSearchHits(ctx, resp.Events, "")
 }
 
 // serverMentionPages caps how many pages ServerMentions reads in one call
@@ -144,7 +155,11 @@ func (s *Service) ServerMentions(ctx context.Context, roomIDs []id.RoomID, from 
 				return evt == nil || !slices.Contains(roomIDs, evt.RoomID)
 			})
 		}
-		page.Hits = append(page.Hits, s.eventsToSearchHits(ctx, evts)...)
+		hits, err := s.eventsToSearchHits(ctx, evts, "")
+		if err != nil {
+			return nil, err
+		}
+		page.Hits = append(page.Hits, hits...)
 		next = resp.NextBatch
 		if next == "" || len(page.Hits) > 0 {
 			break
@@ -154,8 +169,18 @@ func (s *Service) ServerMentions(ctx context.Context, roomIDs []id.RoomID, from 
 	return page, nil
 }
 
-func (s *Service) eventsToSearchHits(ctx context.Context, evts []*database.Event) []state.SearchHit {
+// searchSnippet marks the words of query in the stretch of body that holds
+// them best, or is nil without a query.
+func searchSnippet(body, query string) ([]search.Part, error) {
+	if strings.TrimSpace(query) == "" {
+		return nil, nil
+	}
+	return search.Snippet(database.EventSearchTokenize, body, query, searchSnippetChars)
+}
+
+func (s *Service) eventsToSearchHits(ctx context.Context, evts []*database.Event, query string) ([]state.SearchHit, error) {
 	hits := make([]state.SearchHit, 0, len(evts))
+	var err error
 	s.store.WithRLock(func(st *state.Store) {
 		for _, evt := range evts {
 			if evt == nil {
@@ -173,6 +198,10 @@ func (s *Service) eventsToSearchHits(ctx context.Context, evts []*database.Event
 					rname = left.Name
 				}
 			}
+			var snippet []search.Part
+			if snippet, err = searchSnippet(msg.Body, query); err != nil {
+				return
+			}
 			hits = append(hits, state.SearchHit{
 				RoomID:          evt.RoomID,
 				RoomName:        rname,
@@ -183,9 +212,13 @@ func (s *Service) eventsToSearchHits(ctx context.Context, evts []*database.Event
 				SenderAvatarMXC: msg.SenderAvatarMXC,
 				SenderColorIdx:  msg.SenderColorIdx,
 				Body:            msg.Body,
+				Snippet:         snippet,
 				Timestamp:       msg.Timestamp,
 			})
 		}
 	})
-	return s.enrichSearchHits(ctx, hits)
+	if err != nil {
+		return nil, err
+	}
+	return s.enrichSearchHits(ctx, hits), nil
 }

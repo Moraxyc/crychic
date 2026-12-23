@@ -17,6 +17,7 @@ import (
 
 	"crychic/internal/hicli/database"
 	"crychic/internal/state"
+	"github.com/liustack/sqlite/search"
 	"go.mau.fi/util/jsontime"
 	"maunium.net/go/mautrix/id"
 )
@@ -106,6 +107,27 @@ func TestSearchLocalPagination(t *testing.T) {
 	check(next, "", "$1:example.org")
 	for _, invalid := range []string{"bad", "-1"} {
 		check(invalid, "2", "$3:example.org", "$2:example.org")
+	}
+}
+
+func TestSearchLocalMarksSnippet(t *testing.T) {
+	t.Parallel()
+	svc := newHicliTestService(t, http.NotFoundHandler())
+	const room = id.RoomID("!a:example.org")
+	if err := svc.client.DB.Room.CreateRow(t.Context(), room); err != nil {
+		t.Fatal(err)
+	}
+	storeMessage(t, svc.client.DB, room, 1, "明天去臺灣開會")
+	page, err := svc.SearchLocal(t.Context(), "台湾", []id.RoomID{room}, "", "")
+	if err != nil || len(page.Hits) != 1 {
+		t.Fatalf("hits = %+v, err = %v", page, err)
+	}
+	want := []search.Part{{Text: "明天去"}, {Text: "臺灣", Hit: true}, {Text: "開會"}}
+	if got := page.Hits[0].Snippet; !slices.Equal(got, want) {
+		t.Fatalf("snippet = %+v, want %+v", got, want)
+	}
+	if got, err := searchSnippet("hello", " "); got != nil || err != nil {
+		t.Fatalf("snippet without a query = %+v, %v, want nil", got, err)
 	}
 }
 
