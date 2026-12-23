@@ -10,7 +10,7 @@ require (
 	github.com/google/jsonschema-go v0.4.3
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
 	github.com/klauspost/compress v1.21.0
-	github.com/liustack/sqlite v0.13.1
+	github.com/liustack/sqlite v0.15.0
 	github.com/livekit/protocol v1.56.0
 	github.com/livekit/server-sdk-go/v2 v2.20.1
 	github.com/makiuchi-d/gozxing v0.1.1
@@ -120,7 +120,7 @@ require (
 
 replace github.com/nsgo-dev/nsgo => github.com/crychic-dev/nsgo v0.0.0-20261223182307-75ad6097deaa
 
-replace github.com/liustack/sqlite => github.com/crychic-dev/sqlite v0.0.0-20261223000534-7b83eae3c256
+replace github.com/liustack/sqlite => github.com/crychic-dev/sqlite v0.0.0-20261224055955-5132bcf7e0c7
 
 replace maunium.net/go/mautrix => github.com/crychic-dev/mautrix-go v0.0.0-20261223144702-52bf86f3fa6f
 
