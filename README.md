@@ -8,7 +8,7 @@
 [![Go](https://img.shields.io/github/go-mod/go-version/crychic-dev/crychic)](go.mod)
 [![License](https://img.shields.io/github/license/crychic-dev/crychic)](LICENSE)
 
-[简体中文](docs/README.zh-Hans.md) · [繁體中文](docs/README.zh-Hant.md) · [日本語](docs/README.ja.md)
+**English** · [简体中文](docs/README.zh-Hans.md) · [繁體中文](docs/README.zh-Hant.md) · [日本語](docs/README.ja.md)
 
 </div>
 
