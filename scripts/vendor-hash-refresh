@@ -10,6 +10,7 @@ trap 'rm -rf vendor' EXIT
 
 go mod tidy
 go mod vendor
+eval "$(nix eval --raw .#crychic-unwrapped.goModules.postBuild)"
 
 NAME=$(nix eval --raw .#crychic-unwrapped.goModules.name)
 nix store add-path --name "$NAME" ./vendor >/dev/null
